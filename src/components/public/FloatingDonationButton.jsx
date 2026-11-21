@@ -44,7 +44,7 @@ const FloatingDonationButton = () => {
       <HeartHandshake size={21} strokeWidth={2.2} />
 
       <span className="text-sm font-bold tracking-wide">
-        Support NOSA
+        Partnership Olivetian
       </span>
 
       <ArrowUpRight
