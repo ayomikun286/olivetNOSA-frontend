@@ -70,10 +70,13 @@ const Navbar = ({
 
         <NavLink
           to="/portal/member/dashboard"
-          className="
+           className="
       inline-flex items-center gap-2
-      rounded-lg border border-(--secondary)/50
-      px-3 py-2 text-sm font-medium
+      rounded-lg
+      border border-(--secondary)/40
+      bg-(--bg-light)
+      px-3 py-2
+      text-sm font-medium
       text-(--primary)
       transition-all duration-200
       hover:border-(--secondary)
