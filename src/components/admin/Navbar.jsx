@@ -84,7 +84,7 @@ const Navbar = ({
     "
         >
           <Users size={17} />
-          <span>Member Portal</span>
+          <span  className="hidden sm:inline">Member Portal</span>
           <ArrowUpRight size={14} />
         </NavLink>
 
