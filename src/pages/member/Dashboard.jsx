@@ -322,6 +322,7 @@ const Dashboard = () => {
             year={user?.graduationYear}
             logout={logout}
             profilePhoto={profilePhoto}
+             role={user?.role}
           />
 
           <div className="flex-1 overflow-y-auto">

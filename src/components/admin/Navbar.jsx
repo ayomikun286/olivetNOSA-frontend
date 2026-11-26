@@ -3,7 +3,9 @@ import {
   ChevronDown,
   LogOut,
   User,
+  Users,
   Settings,
+  ArrowUpRight
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import NotificationDropdown from "../admin/AdminNotificationDropDown.jsx";
@@ -42,8 +44,8 @@ const Navbar = ({
     role === "superAdmin"
       ? "Super Admin"
       : role
-          ?.replace(/([A-Z])/g, " $1")
-          ?.replace(/^./, (char) => char.toUpperCase()) || "Admin";
+        ?.replace(/([A-Z])/g, " $1")
+        ?.replace(/^./, (char) => char.toUpperCase()) || "Admin";
 
   return (
     <nav className="flex items-center justify-between border-b border-b-(--secondary)/50 bg-(--bg-light) px-4 py-3 md:px-8">
@@ -53,6 +55,7 @@ const Navbar = ({
         onClick={() => setIsOpen((prev) => !prev)}
         className="flex flex-col gap-1 p-1"
         aria-label="Toggle sidebar"
+
       >
         <span className="block h-0.75 w-8 rounded-full bg-(--primary)" />
         <span className="block h-0.75 w-9 rounded-full bg-(--primary)" />
@@ -64,6 +67,23 @@ const Navbar = ({
 
         {/* ================= NOTIFICATIONS ================= */}
         <NotificationDropdown />
+
+        <NavLink
+          to="/portal/member/dashboard"
+          className="
+      inline-flex items-center gap-2
+      rounded-lg border border-(--secondary)/50
+      px-3 py-2 text-sm font-medium
+      text-(--primary)
+      transition-all duration-200
+      hover:border-(--secondary)
+      hover:bg-(--primary)/5
+    "
+        >
+          <Users size={17} />
+          <span>Member Portal</span>
+          <ArrowUpRight size={14} />
+        </NavLink>
 
         {/* ================= PROFILE ================= */}
         <div
@@ -95,9 +115,8 @@ const Navbar = ({
             {/* Chevron */}
             <ChevronDown
               size={16}
-              className={`text-(--primary) transition-transform duration-300 ${
-                dropDown ? "rotate-180" : ""
-              }`}
+              className={`text-(--primary) transition-transform duration-300 ${dropDown ? "rotate-180" : ""
+                }`}
             />
           </button>
 
@@ -113,10 +132,9 @@ const Navbar = ({
               bg-(--bg-light)
               shadow-lg
               transition-all duration-200
-              ${
-                dropDown
-                  ? "visible scale-100 opacity-100"
-                  : "invisible scale-95 opacity-0"
+              ${dropDown
+                ? "visible scale-100 opacity-100"
+                : "invisible scale-95 opacity-0"
               }
             `}
           >

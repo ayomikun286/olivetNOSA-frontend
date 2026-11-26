@@ -3,8 +3,9 @@ import {
   ChevronDown,
   LogOut,
   User,
-
   Vote,
+  LayoutDashboard,
+  ArrowUpRight,
 } from "lucide-react";
 import { NavLink, useNavigate, } from "react-router-dom";
 import NotificationDropdown from "../common/NotificationDropdown.jsx";
@@ -15,10 +16,17 @@ const Navbar = ({
   profilePhoto,
   logout,
   alumniId,
+  role
 }) => {
   const [dropDown, setDropDown] = useState(false);
   const dropdownRef = useRef(null);
 
+  const canAccessAdminDashboard = [
+  "admin",
+  "superAdmin",
+  "treasurer",
+  "secretary",
+].includes(role);
 
   // Close profile dropdown when clicking outside
   useEffect(() => {
@@ -82,6 +90,35 @@ const Navbar = ({
 
         {/* ================= NOTIFICATIONS ================= */}
         <NotificationDropdown />
+
+
+        {/* ADMIN DASHBOARD SHORTCUT */}
+{canAccessAdminDashboard && (
+  <NavLink
+    to="/portal/admin/dashboard"
+    title="Admin Dashboard"
+    className="
+      inline-flex items-center gap-2
+      rounded-lg
+      border border-(--secondary)/40
+      bg-(--bg-light)
+      px-3 py-2
+      text-sm font-medium
+      text-(--primary)
+      transition-all duration-200
+      hover:border-(--secondary)
+      hover:bg-(--primary)/5
+    "
+  >
+    <LayoutDashboard size={17} />
+
+    <span className="hidden sm:inline">
+      Admin Dashboard
+    </span>
+
+    <ArrowUpRight size={14} />
+  </NavLink>
+)}
 
         {/* ================= PROFILE ================= */}
         <div
