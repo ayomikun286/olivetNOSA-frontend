@@ -29,6 +29,7 @@ const TreasurerDashboard = () => {
     const [membersLoading, setMembersLoading] = useState(false);
     const [pageLoading, setPageLoading] = useState(true);
 
+    const [nonFinancialMembersCount, setNonFinancialMembersCount] = useState(0);
     const [selectedMember, setSelectedMember] = useState(null);
     const [memberDetails, setMemberDetails] = useState(null);
     const [detailsLoading, setDetailsLoading] = useState(false);
@@ -38,7 +39,7 @@ const TreasurerDashboard = () => {
     const [error, setError] = useState("");
 
     const [search, setSearch] = useState("");
-    const [statusFilter, setStatusFilter] = useState("");
+
     const [financialStatusFilter, setFinancialStatusFilter] = useState("");
 
     const [currentPage, setCurrentPage] = useState(1);
@@ -63,7 +64,7 @@ const TreasurerDashboard = () => {
         }, 400);
 
         return () => clearTimeout(timer);
-    }, [search, statusFilter, financialStatusFilter]);
+    }, [search, financialStatusFilter]);
 
 
 
@@ -81,12 +82,12 @@ const TreasurerDashboard = () => {
                 page,
                 limit: 20,
                 search,
-                status: statusFilter,
                 financialStatus: financialStatusFilter,
             });
 
             setMembers(result?.members || []);
             setPagination(result?.pagination || null);
+            setNonFinancialMembersCount(result?.nonFinancialMembersCount || 0);
             setCurrentPage(result?.pagination?.page || page);
         } catch (error) {
             console.error("Treasurer members error:", error);
@@ -296,15 +297,12 @@ const TreasurerDashboard = () => {
     // CLEAR FILTERS
     // ========================================
 
-    const hasFilters =
-        search || statusFilter || financialStatusFilter;
+  const hasFilters = search || financialStatusFilter;
 
-    const clearFilters = () => {
-        setSearch("");
-        setStatusFilter("");
-        setFinancialStatusFilter("");
-    };
-
+const clearFilters = () => {
+    setSearch("");
+    setFinancialStatusFilter("");
+};
     // ========================================
     // ERROR
     // ========================================
@@ -435,10 +433,8 @@ const TreasurerDashboard = () => {
                         iconClass="text-(--danger)"
                         badge="Non-financial"
                         label="Non-financial Members"
-                        value={members.filter(
-                            (member) => member.financialStatus !== "financial"
-                        ).length}
-                        description="Currently loaded members"
+                        value={nonFinancialMembersCount}
+                        description="All active users across roles"
                     />
 
                 </div>
@@ -483,17 +479,7 @@ const TreasurerDashboard = () => {
 
                             <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
 
-                                <select
-                                    value={statusFilter}
-                                    onChange={(event) => setStatusFilter(event.target.value)}
-                                    className="h-9 px-3 rounded border border-(--border) bg-(--bg-white) text-xs text-(--primary) outline-none focus:border-(--primary)"
-                                >
-                                    <option value="">All Member Statuses</option>
-                                    <option value="active">Active</option>
-                                    <option value="pending">Pending</option>
-                                    <option value="suspended">Suspended</option>
-                                    <option value="inactive">Inactive</option>
-                                </select>
+
 
                                 <select
                                     value={financialStatusFilter}
