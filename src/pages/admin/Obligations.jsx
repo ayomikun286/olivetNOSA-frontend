@@ -78,11 +78,7 @@ const Obligations = () => {
   // ========================================
   // FORM
   // ========================================
-useEffect(() => {
-  if (currentPage > totalPages) {
-    setCurrentPage(totalPages);
-  }
-}, [currentPage, totalPages]);
+
 
 
   const emptyForm = {
@@ -304,11 +300,17 @@ useEffect(() => {
   // ========================================
 
   const totalPages = Math.max(
-    1,
-    Math.ceil(
-      filteredObligations.length / itemsPerPage
-    )
-  );
+  1,
+  Math.ceil(
+    filteredObligations.length / itemsPerPage
+  )
+);
+
+useEffect(() => {
+  if (currentPage > totalPages) {
+    setCurrentPage(totalPages);
+  }
+}, [currentPage, totalPages]);
 
   const paginatedObligations =
     filteredObligations.slice(
