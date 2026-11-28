@@ -47,8 +47,8 @@ const MyYearSet = () => {
 
                 const data = await getyearSetObligation();
 
-                console.log("Total members:", data.summary?.memberCount);
-console.log("Members returned:", data.members?.length);
+//                 console.log("Total members:", data.summary?.memberCount);
+// console.log("Members returned:", data.members?.length);
 
                 setYearSetData(data);
             } catch (err) {

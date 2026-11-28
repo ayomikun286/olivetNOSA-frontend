@@ -33,6 +33,16 @@ const Obligations = () => {
   // DATA
   // ========================================
 
+  const getCurrentNosaYear = () => {
+    const now = new Date();
+
+    const year = now.getFullYear();
+    const month = now.getMonth(); // January = 0, November = 10
+
+    return month >= 10 ? year + 1 : year;
+  };
+
+
   const [obligations, setObligations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -68,13 +78,19 @@ const Obligations = () => {
   // ========================================
   // FORM
   // ========================================
+useEffect(() => {
+  if (currentPage > totalPages) {
+    setCurrentPage(totalPages);
+  }
+}, [currentPage, totalPages]);
+
 
   const emptyForm = {
     name: "",
     description: "",
     category: "individual",
     amount: "",
-    year: new Date().getFullYear(),
+    year: getCurrentNosaYear(),
     dueDate: "",
     isOptional: false,
     paymentPlans: [
@@ -178,7 +194,8 @@ const Obligations = () => {
   // CURRENT YEAR OBLIGATION BREAKDOWN
   // ========================================
 
-  const currentYear = new Date().getFullYear();
+
+  const currentYear = getCurrentNosaYear();
 
   const obligationBreakdown = useMemo(() => {
     const currentYearActive = obligations.filter(
@@ -321,7 +338,7 @@ const Obligations = () => {
   const resetForm = () => {
     setForm({
       ...emptyForm,
-      year: new Date().getFullYear(),
+      year: getCurrentNosaYear(),
       isOptional: false,
       paymentPlans: [
         {
@@ -366,13 +383,13 @@ const Obligations = () => {
       category: obligation.category || "individual",
       amount: obligation.amount ?? "",
       year:
-        obligation.year ||
-        new Date().getFullYear(),
+        obligation.year ??
+        getCurrentNosaYear(),
 
       dueDate: obligation.dueDate
         ? new Date(obligation.dueDate)
-            .toISOString()
-            .split("T")[0]
+          .toISOString()
+          .split("T")[0]
         : "",
 
       // Preserve optional status
@@ -381,20 +398,20 @@ const Obligations = () => {
       paymentPlans:
         obligation.paymentPlans?.length
           ? obligation.paymentPlans.map(
-              (plan) => ({
-                frequency: plan.frequency,
-                amount: plan.amount ?? "",
-                isActive:
-                  plan.isActive !== false,
-              })
-            )
+            (plan) => ({
+              frequency: plan.frequency,
+              amount: plan.amount ?? "",
+              isActive:
+                plan.isActive !== false,
+            })
+          )
           : [
-              {
-                frequency: "annual",
-                amount: "",
-                isActive: true,
-              },
-            ],
+            {
+              frequency: "annual",
+              amount: "",
+              isActive: true,
+            },
+          ],
     });
 
     setViewModalOpen(false);
@@ -583,7 +600,7 @@ const Obligations = () => {
       showAlert(
         "success",
         result?.message ||
-          "Obligation created successfully."
+        "Obligation created successfully."
       );
 
       setCreateModalOpen(false);
@@ -601,7 +618,7 @@ const Obligations = () => {
       showAlert(
         "error",
         error.message ||
-          "Failed to create obligation."
+        "Failed to create obligation."
       );
     } finally {
       setSaving(false);
@@ -640,7 +657,7 @@ const Obligations = () => {
       showAlert(
         "success",
         result?.message ||
-          "Obligation updated successfully."
+        "Obligation updated successfully."
       );
 
       setEditModalOpen(false);
@@ -657,7 +674,7 @@ const Obligations = () => {
       showAlert(
         "error",
         error.message ||
-          "Failed to update obligation."
+        "Failed to update obligation."
       );
     } finally {
       setSaving(false);
@@ -686,7 +703,7 @@ const Obligations = () => {
       showAlert(
         "success",
         result?.message ||
-          "Obligation status updated successfully."
+        "Obligation status updated successfully."
       );
 
       const updatedObligation =
@@ -694,7 +711,7 @@ const Obligations = () => {
 
       if (
         selectedObligation?._id ===
-          obligation._id &&
+        obligation._id &&
         updatedObligation
       ) {
         setSelectedObligation(
@@ -712,7 +729,7 @@ const Obligations = () => {
       showAlert(
         "error",
         error.message ||
-          "Failed to update obligation status."
+        "Failed to update obligation status."
       );
     } finally {
       setStatusLoading(false);
@@ -784,10 +801,9 @@ const Obligations = () => {
               rounded
               text-xs
               font-medium
-              ${
-                isOptional
-                  ? "bg-(--warning-light) text-(--warning)"
-                  : "bg-(--primary-light) text-(--primary)"
+              ${isOptional
+                ? "bg-(--warning-light) text-(--warning)"
+                : "bg-(--primary-light) text-(--primary)"
               }
             `}
           >
@@ -821,15 +837,15 @@ const Obligations = () => {
         <span className="capitalize text-(--secondary)">
           {obligation.paymentPlans?.length
             ? obligation.paymentPlans
-                .filter(
-                  (plan) =>
-                    plan.isActive !== false
-                )
-                .map(
-                  (plan) =>
-                    plan.frequency
-                )
-                .join(", ")
+              .filter(
+                (plan) =>
+                  plan.isActive !== false
+              )
+              .map(
+                (plan) =>
+                  plan.frequency
+              )
+              .join(", ")
             : "—"}
         </span>
       ),
@@ -1499,7 +1515,7 @@ const ObligationBreakdown = ({
                 >
                   {category.items.length}{" "}
                   {category.items.length ===
-                  1
+                    1
                     ? "obligation"
                     : "obligations"}
                 </span>
@@ -1509,7 +1525,7 @@ const ObligationBreakdown = ({
               <div className="mt-3 pt-3 border-t border-(--border) space-y-2">
 
                 {category.items.length >
-                0 ? (
+                  0 ? (
                   category.items.map(
                     (item) => (
                       <div
@@ -1531,8 +1547,8 @@ const ObligationBreakdown = ({
 
                             {item.isOptional ===
                               true && (
-                              <span
-                                className="
+                                <span
+                                  className="
                                   shrink-0
                                   px-1.5
                                   py-0.5
@@ -1542,10 +1558,10 @@ const ObligationBreakdown = ({
                                   bg-(--warning-light)
                                   text-(--warning)
                                 "
-                              >
-                                Optional
-                              </span>
-                            )}
+                                >
+                                  Optional
+                                </span>
+                              )}
 
                           </div>
 
@@ -1553,26 +1569,26 @@ const ObligationBreakdown = ({
                             .paymentPlans
                             ?.length >
                             0 && (
-                            <p className="text-[10px] text-(--text-muted) mt-0.5 capitalize">
-                              {item.paymentPlans
-                                .filter(
-                                  (
-                                    plan
-                                  ) =>
-                                    plan.isActive !==
-                                    false
-                                )
-                                .map(
-                                  (
-                                    plan
-                                  ) =>
-                                    plan.frequency
-                                )
-                                .join(
-                                  ", "
-                                )}
-                            </p>
-                          )}
+                              <p className="text-[10px] text-(--text-muted) mt-0.5 capitalize">
+                                {item.paymentPlans
+                                  .filter(
+                                    (
+                                      plan
+                                    ) =>
+                                      plan.isActive !==
+                                      false
+                                  )
+                                  .map(
+                                    (
+                                      plan
+                                    ) =>
+                                      plan.frequency
+                                  )
+                                  .join(
+                                    ", "
+                                  )}
+                              </p>
+                            )}
 
                         </div>
 
@@ -1580,7 +1596,7 @@ const ObligationBreakdown = ({
                           ₦
                           {Number(
                             item.amount ||
-                              0
+                            0
                           ).toLocaleString()}
                         </span>
                       </div>
@@ -2031,10 +2047,9 @@ const ObligationFormModal = ({
                     border
                     text-left
                     transition-colors
-                    ${
-                      form.isOptional === false
-                        ? "border-(--primary) bg-(--primary-light)"
-                        : "border-(--border) bg-(--bg-white) hover:bg-(--bg-soft)"
+                    ${form.isOptional === false
+                      ? "border-(--primary) bg-(--primary-light)"
+                      : "border-(--border) bg-(--bg-white) hover:bg-(--bg-soft)"
                     }
                   `}
                 >
@@ -2046,8 +2061,8 @@ const ObligationFormModal = ({
 
                     {form.isOptional ===
                       false && (
-                      <span className="w-2 h-2 rounded-full bg-(--primary)" />
-                    )}
+                        <span className="w-2 h-2 rounded-full bg-(--primary)" />
+                      )}
 
                   </div>
 
@@ -2074,10 +2089,9 @@ const ObligationFormModal = ({
                     border
                     text-left
                     transition-colors
-                    ${
-                      form.isOptional === true
-                        ? "border-(--warning) bg-(--warning-light)"
-                        : "border-(--border) bg-(--bg-white) hover:bg-(--bg-soft)"
+                    ${form.isOptional === true
+                      ? "border-(--warning) bg-(--warning-light)"
+                      : "border-(--border) bg-(--bg-white) hover:bg-(--bg-soft)"
                     }
                   `}
                 >
@@ -2089,8 +2103,8 @@ const ObligationFormModal = ({
 
                     {form.isOptional ===
                       true && (
-                      <span className="w-2 h-2 rounded-full bg-(--warning)" />
-                    )}
+                        <span className="w-2 h-2 rounded-full bg-(--warning)" />
+                      )}
 
                   </div>
 
@@ -2515,15 +2529,15 @@ const ObligationViewModal = ({
   const formattedDueDate =
     obligation.dueDate
       ? new Date(
-          obligation.dueDate
-        ).toLocaleDateString(
-          "en-NG",
-          {
-            day: "2-digit",
-            month: "short",
-            year: "numeric",
-          }
-        )
+        obligation.dueDate
+      ).toLocaleDateString(
+        "en-NG",
+        {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        }
+      )
       : "No due date";
 
   const isOptional =
@@ -2590,10 +2604,9 @@ const ObligationViewModal = ({
                   rounded
                   text-[10px]
                   font-medium
-                  ${
-                    isOptional
-                      ? "bg-(--warning-light) text-(--warning)"
-                      : "bg-(--primary-light) text-(--primary)"
+                  ${isOptional
+                    ? "bg-(--warning-light) text-(--warning)"
+                    : "bg-(--primary-light) text-(--primary)"
                   }
                 `}
               >
@@ -2613,10 +2626,9 @@ const ObligationViewModal = ({
                   rounded
                   text-[10px]
                   font-medium
-                  ${
-                    obligation.isActive
-                      ? "bg-(--success-light) text-(--success)"
-                      : "bg-(--bg-soft) text-(--secondary)"
+                  ${obligation.isActive
+                    ? "bg-(--success-light) text-(--success)"
+                    : "bg-(--bg-soft) text-(--secondary)"
                   }
                 `}
               >
@@ -2665,7 +2677,7 @@ const ObligationViewModal = ({
               label="Category"
               value={
                 categoryLabels[
-                  obligation.category
+                obligation.category
                 ] || obligation.category
               }
             />
@@ -2842,10 +2854,9 @@ const ObligationViewModal = ({
                 transition-colors
                 disabled:opacity-60
                 disabled:cursor-not-allowed
-                ${
-                  obligation.isActive
-                    ? "border-(--danger) text-(--danger) hover:bg-(--danger-light)"
-                    : "border-(--success) text-(--success) hover:bg-(--success-light)"
+                ${obligation.isActive
+                  ? "border-(--danger) text-(--danger) hover:bg-(--danger-light)"
+                  : "border-(--success) text-(--success) hover:bg-(--success-light)"
                 }
               `}
             >

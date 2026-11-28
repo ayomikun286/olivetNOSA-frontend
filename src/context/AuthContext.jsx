@@ -96,7 +96,7 @@ const logout = async () => {
         data = null;
       }
 
-      console.log(data)
+      // console.log(data)
 
       
       if (response.status === 401) {

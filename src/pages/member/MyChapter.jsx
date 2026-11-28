@@ -48,7 +48,7 @@ const MyChapter = () => {
 
                 const data = await getChapterObligation();
 
-                console.log("Chapter data:", data);
+                // console.log("Chapter data:", data);
 
                 setChapterData(data);
             } catch (err) {

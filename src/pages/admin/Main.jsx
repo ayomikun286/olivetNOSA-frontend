@@ -200,12 +200,12 @@ const Main = () => {
 
       const result = await getAdminDashboard();
 
-      console.log("Admin dashboard data:", result);
+      // console.log("Admin dashboard data:", result);
 
    
       setData(result);
 
-      console.log(result)
+      // console.log(result)
     } catch (error) {
       console.error(
         "Admin dashboard error:",

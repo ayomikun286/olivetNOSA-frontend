@@ -14,8 +14,8 @@ const CollectionBreakdown = ({
   data = [],
   totalCollected = 0,
 }) => {
-    console.log("chat data",data)
-    console.log("total ", totalCollected)
+    // console.log("chat data",data)
+    // console.log("total ", totalCollected)
   const formatCurrency = (amount = 0) => {
     return new Intl.NumberFormat("en-NG", {
       style: "currency",
@@ -24,37 +24,52 @@ const CollectionBreakdown = ({
     }).format(Number(amount) || 0);
   };
 
+
+
+
   const categories = [
-    {
-      key: "individual",
-      label: "Individual",
-      color: "var(--primary)",
-    },
-    {
-      key: "yearSet",
-      label: "Year Set",
-      color: "var(--warning)",
-    },
-    {
-      key: "chapter",
-      label: "Chapter",
-      color: "var(--success)",
-    },
-  ];
+  {
+    key: "individual",
+    label: "Individual",
+    color: "var(--primary)",
+  },
+  {
+    key: "yearSet",
+    label: "Year Set",
+    color: "var(--warning)",
+  },
+  {
+    key: "chapter",
+    label: "Chapter",
+    color: "var(--success)",
+  },
+  {
+    key: "optional",
+    label: "Optional",
+    color: "#8B5CF6",
+  },
+];
 
-  const chartData = categories.map((category) => {
-    const item = data.find(
-      (entry) =>
-        entry.category?.toLowerCase() ===
-        category.key.toLowerCase()
+const chartData = categories.map((category) => {
+  const item = data.find((entry) => {
+    if (category.key === "optional") {
+      return entry.type === "optional";
+    }
+
+    return (
+      entry.category?.toLowerCase() === category.key.toLowerCase() &&
+      entry.type !== "optional"
     );
-
-    return {
-      name: category.label,
-      value: Number(item?.amount) || 0,
-      color: category.color,
-    };
   });
+
+  return {
+    name: category.label,
+    value: Number(item?.amount) || 0,
+    color: category.color,
+  };
+});
+
+
 
   const hasCollection = chartData.some(
     (item) => item.value > 0

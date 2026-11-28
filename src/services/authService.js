@@ -441,7 +441,7 @@ export const getMemberProfile = async () => {
     );
   }
 
-  console.log(data)
+  // console.log(data)
   return data;
 };
 
@@ -768,7 +768,7 @@ export const getCalendarEvents = async ({
       );
     }
 
-    console.log("Calendar events response:", data);
+    // console.log("Calendar events response:", data);
     return data;
   } catch (error) {
     console.error("Get calendar events error:", error);
@@ -823,7 +823,7 @@ export const getPublishedFinancialReports = async () => {
 
     const data = await response.json();
 
-    console.log("Published financial reports response:", data);
+    // console.log("Published financial reports response:", data);
 
     if (!response.ok) {
       const error = new Error(
@@ -857,7 +857,7 @@ export const getPublicWebsiteContent = async (pageKey) => {
 
   const data = await response.json();
 
-  console.log(data.message)
+  // console.log(data.message)
 
   if (!response.ok) {
     throw new Error(
@@ -915,7 +915,7 @@ export const getPublicLegacyLeaders = async () => {
       );
     }
 
-     console.log(data)
+    //  console.log(data)
     
 
     return data;

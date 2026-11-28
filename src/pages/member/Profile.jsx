@@ -100,7 +100,7 @@ const Profile = () => {
 
         const response = await getChapters();
 
-        console.log("chapters response:", response, response.message)
+        // console.log("chapters response:", response, response.message)
 
         setChapters(Array.isArray(response) ? response : Array.isArray(response?.chapters) ? response.chapters : []);
       } catch (error) {

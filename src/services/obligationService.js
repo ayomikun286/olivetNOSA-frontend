@@ -16,7 +16,7 @@ export const getMyObligation = async () => {
 
 
         const data = await res.json();
-        console.log
+        // console.log
          return data;
 
     } catch (err) {

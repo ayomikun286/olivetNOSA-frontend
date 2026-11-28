@@ -234,7 +234,7 @@ const Calendar = () => {
         });
 
 
-        console.log("Calendar events response:", response);
+        // console.log("Calendar events response:", response);
 
         if (!isMounted) return;
 
