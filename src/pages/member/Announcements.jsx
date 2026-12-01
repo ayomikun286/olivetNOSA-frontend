@@ -385,8 +385,8 @@ const AnnouncementCard = ({
 const Announcements = () => {
   const { user } = useAuth();
 
-  // Preserving your existing role logic.
-  const isPresident = user?.role === "superAdmin";
+  // Only the President manages announcements from the Members Dashboard.
+  const isPresident = user?.role === "president";
 
   const [announcements, setAnnouncements] = useState([]);
 
@@ -435,9 +435,14 @@ const Announcements = () => {
         let unreadAnnouncement = null;
 
         if (isPresident) {
-          const [response, memberResponse] = await Promise.all([
+          const [
+            response,
+            memberResponse,
+            stewardshipResponse,
+          ] = await Promise.all([
             getAllAnnouncements(),
             getAnnouncements(),
+            getPublishedStewardshipReports(),
           ]);
 
           if (!response?.success) {
@@ -446,8 +451,37 @@ const Announcements = () => {
             );
           }
 
+          if (!stewardshipResponse?.success) {
+            throw new Error(
+              stewardshipResponse?.message ||
+              "Unable to load stewardship reports."
+            );
+          }
+
           unreadAnnouncement = memberResponse?.newAnnouncement || null;
-          combinedItems = response.announcements || [];
+
+          const generalAnnouncements = (
+            response.announcements || []
+          ).map((item) => ({
+            ...item,
+            sourceType: "announcement",
+          }));
+
+          const stewardshipReports = (
+            stewardshipResponse.data || []
+          ).map((item) => ({
+            ...item,
+            sourceType: "stewardship",
+          }));
+
+          combinedItems = [
+            ...generalAnnouncements,
+            ...stewardshipReports,
+          ].sort(
+            (a, b) =>
+              new Date(b.publishedAt || b.createdAt) -
+              new Date(a.publishedAt || a.createdAt)
+          );
         } else {
           const [announcementResponse, stewardshipResponse] =
             await Promise.all([

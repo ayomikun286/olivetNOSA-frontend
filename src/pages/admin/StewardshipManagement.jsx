@@ -10,6 +10,9 @@ import {
     Eye,
     ExternalLink,
     Upload,
+    Pencil,
+    X,
+    Save,
 } from "lucide-react";
 
 import {
@@ -19,6 +22,9 @@ import {
     archivePresidentStewardshipReports,
     restorePresidentStewardshipReports,
 } from "../../services/adminService.js";
+import {
+    updateStewardshipReport,
+} from "../../services/authService.js";
 
 const formatDate = (date) => {
     if (!date) return "Not available";
@@ -80,6 +86,23 @@ const StewardshipManagement = () => {
     const [uploadLoading, setUploadLoading] = useState(false);
     const [uploadError, setUploadError] = useState("");
     const [uploadSuccess, setUploadSuccess] = useState("");
+
+
+
+    // Edit report state
+    const [editingReport, setEditingReport] = useState(null);
+
+    const [editForm, setEditForm] = useState({
+        title: "",
+        reportingMonth: "",
+        reportingYear: "",
+        content: "",
+        status: "draft",
+    });
+
+    const [editPdfFile, setEditPdfFile] = useState(null);
+    const [editLoading, setEditLoading] = useState(false);
+    const [editError, setEditError] = useState("");
 
     // Load all stewardship reports.
     const loadReports = useCallback(async () => {
@@ -351,6 +374,104 @@ const StewardshipManagement = () => {
             setUploadLoading(false);
         }
     };
+
+
+    const handleOpenEdit = (report) => {
+    setEditingReport(report);
+
+    setEditForm({
+        title: report.title || "",
+        reportingMonth: String(report.reportingMonth || ""),
+        reportingYear: String(report.reportingYear || ""),
+        content: report.content || "",
+        status: report.status || "draft",
+    });
+
+    setEditPdfFile(null);
+    setEditError("");
+};
+
+const handleCloseEdit = () => {
+    if (editLoading) return;
+
+    setEditingReport(null);
+    setEditPdfFile(null);
+    setEditError("");
+};
+
+const handleUpdateReport = async (e) => {
+    e.preventDefault();
+
+    setEditError("");
+
+    const title = editForm.title.trim();
+    const content = editForm.content.trim();
+    const reportingMonth = Number(editForm.reportingMonth);
+    const reportingYear = Number(editForm.reportingYear);
+
+    if (!title || !content) {
+        setEditError("Title and description are required.");
+        return;
+    }
+
+    if (
+        !Number.isInteger(reportingMonth) ||
+        reportingMonth < 1 ||
+        reportingMonth > 12
+    ) {
+        setEditError("Please select a valid reporting month.");
+        return;
+    }
+
+    if (
+        !Number.isInteger(reportingYear) ||
+        reportingYear < 2020
+    ) {
+        setEditError("Please enter a valid reporting year.");
+        return;
+    }
+
+    if (
+        editPdfFile &&
+        !editPdfFile.name.toLowerCase().endsWith(".pdf")
+    ) {
+        setEditError("Only PDF documents are allowed.");
+        return;
+    }
+
+    try {
+        setEditLoading(true);
+
+        const formData = new FormData();
+
+        formData.append("title", title);
+        formData.append("reportingMonth", String(reportingMonth));
+        formData.append("reportingYear", String(reportingYear));
+        formData.append("content", content);
+        formData.append("status", editForm.status);
+
+        if (editPdfFile) {
+            formData.append("pdf", editPdfFile);
+        }
+
+        await updateStewardshipReport(
+            editingReport._id,
+            formData
+        );
+
+        await loadReports();
+
+        setEditingReport(null);
+        setEditPdfFile(null);
+        setActionSuccess("Stewardship report updated successfully.");
+    } catch (error) {
+        setEditError(
+            error.message || "Unable to update stewardship report."
+        );
+    } finally {
+        setEditLoading(false);
+    }
+};
 
     const handleArchiveReports = async () => {
         if (
@@ -757,14 +878,10 @@ const StewardshipManagement = () => {
                             className="inline-flex h-10 items-center justify-center gap-2 rounded bg-(--primary) px-5 text-xs font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {uploadLoading ? (
-                                <RefreshCw
-                                    size={14}
-                                    className="animate-spin"
-                                />
+                                <RefreshCw size={14} className="animate-spin" />
                             ) : (
                                 <FileCheck size={15} />
                             )}
-
                             {uploadLoading ? "Uploading..." : "Upload Report"}
                         </button>
                     </div>
@@ -919,11 +1036,10 @@ const StewardshipManagement = () => {
                                             setActionError("");
                                             setActionSuccess("");
                                         }}
-                                        className={`w-full rounded border p-4 text-left transition ${
-                                            isSelected
-                                                ? "border-(--primary) bg-(--bg-soft)"
-                                                : "border-(--border) hover:border-(--primary) hover:bg-(--bg-soft)"
-                                        }`}
+                                        className={`w-full rounded border p-4 text-left transition ${isSelected
+                                            ? "border-(--primary) bg-(--bg-soft)"
+                                            : "border-(--border) hover:border-(--primary) hover:bg-(--bg-soft)"
+                                            }`}
                                     >
                                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                             <div className="flex items-start gap-3">
@@ -1152,10 +1268,9 @@ const StewardshipManagement = () => {
 
                                                     <td className="px-4 py-3">
                                                         <span
-                                                            className={`rounded px-2 py-1 text-[10px] font-medium ${
-                                                                statusStyles[report.status] ||
+                                                            className={`rounded px-2 py-1 text-[10px] font-medium ${statusStyles[report.status] ||
                                                                 "bg-(--bg-soft) text-(--secondary)"
-                                                            }`}
+                                                                }`}
                                                         >
                                                             {report.status}
                                                         </span>
@@ -1166,7 +1281,16 @@ const StewardshipManagement = () => {
                                                     </td>
 
                                                     <td className="px-4 py-3">
-                                                        <div className="flex justify-end">
+                                                        <div className="flex justify-end gap-2">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => handleOpenEdit(report)}
+                                                                className="inline-flex items-center gap-1.5 rounded border border-(--primary) px-3 py-1.5 text-[11px] font-medium text-(--primary) hover:bg-(--bg-soft)"
+                                                            >
+                                                                <Pencil size={13} />
+                                                                Edit
+                                                            </button>
+
                                                             {report.pdfUrl ? (
                                                                 <a
                                                                     href={report.pdfUrl}
@@ -1194,6 +1318,218 @@ const StewardshipManagement = () => {
                     </div>
                 </div>
             )}
+
+
+            {editingReport && (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+        <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg border border-(--border) bg-(--bg-white) shadow-xl">
+
+            <div className="flex items-center justify-between border-b border-(--border) px-5 py-4">
+                <div>
+                    <h2 className="text-base font-semibold text-(--primary)">
+                        Edit Stewardship Report
+                    </h2>
+
+                    <p className="mt-1 text-xs text-(--secondary)">
+                        Update report details and publication status.
+                    </p>
+                </div>
+
+                <button
+                    type="button"
+                    onClick={handleCloseEdit}
+                    disabled={editLoading}
+                    className="rounded p-2 text-(--secondary) hover:bg-(--bg-soft) disabled:opacity-50"
+                >
+                    <X size={18} />
+                </button>
+            </div>
+
+            <form
+                onSubmit={handleUpdateReport}
+                className="space-y-4 p-5"
+            >
+                {editError && (
+                    <div className="rounded border border-(--danger) bg-(--danger-light) p-3">
+                        <p className="text-xs text-(--danger)">
+                            {editError}
+                        </p>
+                    </div>
+                )}
+
+                <div>
+                    <label className="mb-1.5 block text-xs font-medium text-(--primary)">
+                        Report Title
+                    </label>
+
+                    <input
+                        type="text"
+                        required
+                        maxLength={150}
+                        value={editForm.title}
+                        onChange={(e) =>
+                            setEditForm((prev) => ({
+                                ...prev,
+                                title: e.target.value,
+                            }))
+                        }
+                        className="h-10 w-full rounded border border-(--border) bg-(--bg-white) px-3 text-xs outline-none focus:border-(--primary)"
+                    />
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                        <label className="mb-1.5 block text-xs font-medium text-(--primary)">
+                            Reporting Month
+                        </label>
+
+                        <select
+                            required
+                            value={editForm.reportingMonth}
+                            onChange={(e) =>
+                                setEditForm((prev) => ({
+                                    ...prev,
+                                    reportingMonth: e.target.value,
+                                }))
+                            }
+                            className="h-10 w-full rounded border border-(--border) bg-(--bg-white) px-3 text-xs outline-none focus:border-(--primary)"
+                        >
+                            <option value="">Select month</option>
+
+                            {Array.from({ length: 12 }, (_, i) => (
+                                <option key={i + 1} value={i + 1}>
+                                    {getMonthName(i + 1)}
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label className="mb-1.5 block text-xs font-medium text-(--primary)">
+                            Reporting Year
+                        </label>
+
+                        <input
+                            type="number"
+                            required
+                            min="2020"
+                            value={editForm.reportingYear}
+                            onChange={(e) =>
+                                setEditForm((prev) => ({
+                                    ...prev,
+                                    reportingYear: e.target.value,
+                                }))
+                            }
+                            className="h-10 w-full rounded border border-(--border) bg-(--bg-white) px-3 text-xs outline-none focus:border-(--primary)"
+                        />
+                    </div>
+                </div>
+
+                <div>
+                    <label className="mb-1.5 block text-xs font-medium text-(--primary)">
+                        Report Description
+                    </label>
+
+                    <textarea
+                        required
+                        rows={5}
+                        value={editForm.content}
+                        onChange={(e) =>
+                            setEditForm((prev) => ({
+                                ...prev,
+                                content: e.target.value,
+                            }))
+                        }
+                        className="w-full rounded border border-(--border) bg-(--bg-white) p-3 text-xs outline-none focus:border-(--primary)"
+                    />
+                </div>
+
+                <div>
+                    <label className="mb-1.5 block text-xs font-medium text-(--primary)">
+                        Publication Status
+                    </label>
+
+                    <select
+                        value={editForm.status}
+                        onChange={(e) =>
+                            setEditForm((prev) => ({
+                                ...prev,
+                                status: e.target.value,
+                            }))
+                        }
+                        className="h-10 w-full rounded border border-(--border) bg-(--bg-white) px-3 text-xs outline-none focus:border-(--primary)"
+                    >
+                        <option value="draft">Draft</option>
+                        <option value="published">Published</option>
+                        <option value="archived">Archived</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label className="mb-1.5 block text-xs font-medium text-(--primary)">
+                        Replace PDF (Optional)
+                    </label>
+
+                    <input
+                        type="file"
+                        accept=".pdf,application/pdf"
+                        onChange={(e) =>
+                            setEditPdfFile(e.target.files?.[0] || null)
+                        }
+                        className="block w-full rounded border border-(--border) bg-(--bg-white) p-2 text-xs"
+                    />
+
+                    <p className="mt-1 text-[11px] text-(--secondary)">
+                        Leave empty to keep the existing PDF.
+                    </p>
+
+                    {editingReport.pdfUrl && (
+                        <a
+                            href={editingReport.pdfUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-(--primary) underline"
+                        >
+                            <Eye size={13} />
+                            View current PDF
+                        </a>
+                    )}
+
+                    {editPdfFile && (
+                        <p className="mt-1 text-[11px] text-(--secondary)">
+                            Selected: {editPdfFile.name}
+                        </p>
+                    )}
+                </div>
+
+                <div className="flex flex-col-reverse gap-2 border-t border-(--border) pt-4 sm:flex-row sm:justify-end">
+                    <button
+                        type="button"
+                        onClick={handleCloseEdit}
+                        disabled={editLoading}
+                        className="inline-flex h-10 items-center justify-center rounded border border-(--border) px-4 text-xs font-medium text-(--secondary) hover:bg-(--bg-soft) disabled:opacity-50"
+                    >
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        disabled={editLoading}
+                        className="inline-flex h-10 items-center justify-center gap-2 rounded bg-(--primary) px-5 text-xs font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        {editLoading ? (
+                            <RefreshCw size={14} className="animate-spin" />
+                        ) : (
+                            <Save size={14} />
+                        )}
+
+                        {editLoading ? "Saving..." : "Save Changes"}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+)}
         </div>
     );
 };

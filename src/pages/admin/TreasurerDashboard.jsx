@@ -29,7 +29,14 @@ const TreasurerDashboard = () => {
     const [membersLoading, setMembersLoading] = useState(false);
     const [pageLoading, setPageLoading] = useState(true);
 
-    const [nonFinancialMembersCount, setNonFinancialMembersCount] = useState(0);
+    const [dashboardSummary, setDashboardSummary] = useState({
+        totalMembers: 0,
+        totalCollected: 0,
+        outstandingBalance: 0,
+        nonFinancialMembersCount: 0,
+    });
+
+
     const [selectedMember, setSelectedMember] = useState(null);
     const [memberDetails, setMemberDetails] = useState(null);
     const [detailsLoading, setDetailsLoading] = useState(false);
@@ -87,7 +94,16 @@ const TreasurerDashboard = () => {
 
             setMembers(result?.members || []);
             setPagination(result?.pagination || null);
-            setNonFinancialMembersCount(result?.nonFinancialMembersCount || 0);
+            setDashboardSummary(
+                result?.dashboardSummary || {
+                    totalMembers: 0,
+                    totalCollected: 0,
+                    outstandingBalance: 0,
+                    nonFinancialMembersCount: 0,
+                }
+            );
+
+
             setCurrentPage(result?.pagination?.page || page);
         } catch (error) {
             console.error("Treasurer members error:", error);
@@ -297,12 +313,12 @@ const TreasurerDashboard = () => {
     // CLEAR FILTERS
     // ========================================
 
-  const hasFilters = search || financialStatusFilter;
+    const hasFilters = search || financialStatusFilter;
 
-const clearFilters = () => {
-    setSearch("");
-    setFinancialStatusFilter("");
-};
+    const clearFilters = () => {
+        setSearch("");
+        setFinancialStatusFilter("");
+    };
     // ========================================
     // ERROR
     // ========================================
@@ -379,6 +395,7 @@ const clearFilters = () => {
 
                 {/* OVERVIEW CARDS */}
 
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
 
                     <AdminStatCard
@@ -387,8 +404,8 @@ const clearFilters = () => {
                         iconClass="text-(--primary)"
                         badge="Members"
                         label="Total Members"
-                        value={pagination?.total ?? members.length}
-                        description="Registered alumni members"
+                        value={dashboardSummary.totalMembers}
+                        description="All active users across roles"
                     />
 
                     <AdminStatCard
@@ -398,14 +415,9 @@ const clearFilters = () => {
                         badge="Collected"
                         label="Total Collected"
                         value={formatCurrency(
-                            members.reduce(
-                                (total, member) =>
-                                    total +
-                                    Number(member.financialSummary?.totalPaid || 0),
-                                0
-                            )
+                            dashboardSummary.totalCollected
                         )}
-                        description="Currently loaded members"
+                        description="Total recorded payments"
                     />
 
                     <AdminStatCard
@@ -415,16 +427,9 @@ const clearFilters = () => {
                         badge="Outstanding"
                         label="Outstanding Balance"
                         value={formatCurrency(
-                            members.reduce(
-                                (total, member) =>
-                                    total +
-                                    Number(
-                                        member.financialSummary?.outstandingBalance || 0
-                                    ),
-                                0
-                            )
+                            dashboardSummary.outstandingBalance
                         )}
-                        description="Currently loaded members"
+                        description="Total outstanding obligations"
                     />
 
                     <AdminStatCard
@@ -433,11 +438,12 @@ const clearFilters = () => {
                         iconClass="text-(--danger)"
                         badge="Non-financial"
                         label="Non-financial Members"
-                        value={nonFinancialMembersCount}
+                        value={dashboardSummary.nonFinancialMembersCount}
                         description="All active users across roles"
                     />
 
                 </div>
+
 
                 {/* MEMBER DIRECTORY */}
 
