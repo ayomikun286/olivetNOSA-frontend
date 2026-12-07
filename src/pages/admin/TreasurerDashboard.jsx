@@ -6,6 +6,8 @@ import AdminStatCard from "../../components/admin/AdminStatCard.jsx";
 import AdminTable from "../../components/admin/AdminTable.jsx";
 import Alert from "../../components/common/Alert.jsx";
 import TreasurerMemberDrawer from "../../components/admin/TreasurerMemberDrawer.jsx";
+import TreasurerYearSetDashboard from "../../components/admin/TreasurerYearSetDashboard.jsx";
+
 
 import {
     Users,
@@ -24,7 +26,7 @@ import { getTreasurerMembers, getTreasurerMemberDetails } from "../../services/a
 const TreasurerDashboard = () => {
     const [members, setMembers] = useState([]);
     const [pagination, setPagination] = useState(null);
-
+    const [activeView, setActiveView] = useState("individual");
     const [loading, setLoading] = useState(true);
     const [membersLoading, setMembersLoading] = useState(false);
     const [pageLoading, setPageLoading] = useState(true);
@@ -393,172 +395,216 @@ const TreasurerDashboard = () => {
                     </button>
                 </div>
 
-                {/* OVERVIEW CARDS */}
+                {/* TREASURER VIEW SWITCH */}
 
+                <div className="flex flex-wrap items-center gap-2 border-b border-(--border) pb-3">
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+                    <button
+                        type="button"
+                        onClick={() => setActiveView("individual")}
+                        className={`px-4 py-2 rounded text-sm font-medium transition-colors ${activeView === "individual"
+                            ? "bg-(--primary) text-white"
+                            : "bg-(--bg-soft) text-(--secondary) hover:text-(--primary)"
+                            }`}
+                    >
+                        Individual Members
+                    </button>
 
-                    <AdminStatCard
-                        icon={Users}
-                        iconBg="bg-(--primary-light)"
-                        iconClass="text-(--primary)"
-                        badge="Members"
-                        label="Total Members"
-                        value={dashboardSummary.totalMembers}
-                        description="All active users across roles"
-                    />
-
-                    <AdminStatCard
-                        icon={Banknote}
-                        iconBg="bg-(--success-light)"
-                        iconClass="text-(--success)"
-                        badge="Collected"
-                        label="Total Collected"
-                        value={formatCurrency(
-                            dashboardSummary.totalCollected
-                        )}
-                        description="Total recorded payments"
-                    />
-
-                    <AdminStatCard
-                        icon={Wallet}
-                        iconBg="bg-(--warning-light)"
-                        iconClass="text-(--warning)"
-                        badge="Outstanding"
-                        label="Outstanding Balance"
-                        value={formatCurrency(
-                            dashboardSummary.outstandingBalance
-                        )}
-                        description="Total outstanding obligations"
-                    />
-
-                    <AdminStatCard
-                        icon={AlertCircle}
-                        iconBg="bg-(--danger-light)"
-                        iconClass="text-(--danger)"
-                        badge="Non-financial"
-                        label="Non-financial Members"
-                        value={dashboardSummary.nonFinancialMembersCount}
-                        description="All active users across roles"
-                    />
+                    <button
+                        type="button"
+                        onClick={() => setActiveView("yearsets")}
+                        className={`px-4 py-2 rounded text-sm font-medium transition-colors ${activeView === "yearsets"
+                            ? "bg-(--primary) text-white"
+                            : "bg-(--bg-soft) text-(--secondary) hover:text-(--primary)"
+                            }`}
+                    >
+                        Year Sets
+                    </button>
 
                 </div>
 
 
-                {/* MEMBER DIRECTORY */}
+                {activeView === "individual" && (
 
-                <div className="bg-(--bg-white) border border-(--border) rounded overflow-hidden">
+                    <>
 
-                    {/* TABLE HEADER */}
-
-                    <div className="px-5 py-4 border-b border-(--border)">
-                        <div className="flex flex-col gap-4">
-
-                            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                                <div>
-                                    <h2 className="text-sm font-semibold text-(--primary)">
-                                        Member Financial Records
-                                    </h2>
-
-                                    <p className="text-xs text-(--secondary) mt-1">
-                                        Search members and review their financial standing.
-                                    </p>
-                                </div>
-
-                                <div className="relative w-full lg:w-72">
-                                    <Search
-                                        size={15}
-                                        className="absolute left-3 top-1/2 -translate-y-1/2 text-(--text-muted)"
-                                    />
-
-                                    <input
-                                        type="text"
-                                        value={search}
-                                        onChange={(event) => setSearch(event.target.value)}
-                                        placeholder="Search members..."
-                                        className="w-full h-9 pl-9 pr-3 rounded border border-(--border) bg-(--bg-white) text-sm text-(--primary) outline-none focus:border-(--primary)"
-                                    />
-                                </div>
-                            </div>
-
-                            {/* FILTERS */}
-
-                            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
+                        {/* OVERVIEW CARDS */}
 
 
+                        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
 
-                                <select
-                                    value={financialStatusFilter}
-                                    onChange={(event) =>
-                                        setFinancialStatusFilter(event.target.value)
-                                    }
-                                    className="h-9 px-3 rounded border border-(--border) bg-(--bg-white) text-xs text-(--primary) outline-none focus:border-(--primary)"
-                                >
-                                    <option value="">All Financial Statuses</option>
-                                    <option value="financial">Financial</option>
-                                    <option value="non_financial">Non-financial</option>
-                                </select>
+                            <AdminStatCard
+                                icon={Users}
+                                iconBg="bg-(--primary-light)"
+                                iconClass="text-(--primary)"
+                                badge="Members"
+                                label="Total Members"
+                                value={dashboardSummary.totalMembers}
+                                description="All active users across roles"
+                            />
 
-                                {hasFilters && (
-                                    <button
-                                        type="button"
-                                        onClick={clearFilters}
-                                        className="h-9 px-3 rounded border border-(--border) bg-(--bg-soft) text-xs font-medium text-(--secondary) hover:text-(--primary) transition-colors"
-                                    >
-                                        Clear Filters
-                                    </button>
+                            <AdminStatCard
+                                icon={Banknote}
+                                iconBg="bg-(--success-light)"
+                                iconClass="text-(--success)"
+                                badge="Collected"
+                                label="Total Collected"
+                                value={formatCurrency(
+                                    dashboardSummary.totalCollected
                                 )}
+                                description="Total recorded payments"
+                            />
 
-                            </div>
+                            <AdminStatCard
+                                icon={Wallet}
+                                iconBg="bg-(--warning-light)"
+                                iconClass="text-(--warning)"
+                                badge="Outstanding"
+                                label="Outstanding Balance"
+                                value={formatCurrency(
+                                    dashboardSummary.outstandingBalance
+                                )}
+                                description="Total outstanding obligations"
+                            />
+
+                            <AdminStatCard
+                                icon={AlertCircle}
+                                iconBg="bg-(--danger-light)"
+                                iconClass="text-(--danger)"
+                                badge="Non-financial"
+                                label="Non-financial Members"
+                                value={dashboardSummary.nonFinancialMembersCount}
+                                description="All active users across roles"
+                            />
+
                         </div>
-                    </div>
 
-                    {/* TABLE */}
 
-                    <AdminTable
-                        columns={memberColumns}
-                        data={members}
-                        loading={membersLoading}
-                        rowKey="_id"
-                        emptyMessage="No members found."
-                    />
+                        {/* MEMBER DIRECTORY */}
 
-                    {/* PAGINATION */}
+                        <div className="bg-(--bg-white) border border-(--border) rounded overflow-hidden">
 
-                    {pagination && pagination.total > 0 && (
-                        <div className="px-5 py-3 border-t border-(--border) flex items-center justify-between">
+                            {/* TABLE HEADER */}
 
-                            <p className="text-xs text-(--primary)">
-                                Page {pagination.page} of {pagination.totalPages}
-                                <span className="mx-1">•</span>
-                                {pagination.total} members
-                            </p>
+                            <div className="px-5 py-4 border-b border-(--border)">
+                                <div className="flex flex-col gap-4">
 
-                            <div className="flex items-center gap-2">
+                                    <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                                        <div>
+                                            <h2 className="text-sm font-semibold text-(--primary)">
+                                                Member Financial Records
+                                            </h2>
 
-                                <button
-                                    type="button"
-                                    disabled={!canGoPrevious || membersLoading}
-                                    onClick={handlePrevious}
-                                    className="w-8 h-8 inline-flex items-center justify-center rounded border border-(--border) text-(--secondary) hover:text-(--primary) hover:bg-(--bg-soft) disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                                >
-                                    <ChevronLeft size={16} />
-                                </button>
+                                            <p className="text-xs text-(--secondary) mt-1">
+                                                Search members and review their financial standing.
+                                            </p>
+                                        </div>
 
-                                <button
-                                    type="button"
-                                    disabled={!canGoNext || membersLoading}
-                                    onClick={handleNext}
-                                    className="w-8 h-8 inline-flex items-center justify-center rounded border border-(--border) text-(--secondary) hover:text-(--primary) hover:bg-(--bg-soft) disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
-                                >
-                                    <ChevronRight size={16} />
-                                </button>
+                                        <div className="relative w-full lg:w-72">
+                                            <Search
+                                                size={15}
+                                                className="absolute left-3 top-1/2 -translate-y-1/2 text-(--text-muted)"
+                                            />
 
+                                            <input
+                                                type="text"
+                                                value={search}
+                                                onChange={(event) => setSearch(event.target.value)}
+                                                placeholder="Search members..."
+                                                className="w-full h-9 pl-9 pr-3 rounded border border-(--border) bg-(--bg-white) text-sm text-(--primary) outline-none focus:border-(--primary)"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {/* FILTERS */}
+
+                                    <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
+
+
+
+                                        <select
+                                            value={financialStatusFilter}
+                                            onChange={(event) =>
+                                                setFinancialStatusFilter(event.target.value)
+                                            }
+                                            className="h-9 px-3 rounded border border-(--border) bg-(--bg-white) text-xs text-(--primary) outline-none focus:border-(--primary)"
+                                        >
+                                            <option value="">All Financial Statuses</option>
+                                            <option value="financial">Financial</option>
+                                            <option value="non_financial">Non-financial</option>
+                                        </select>
+
+                                        {hasFilters && (
+                                            <button
+                                                type="button"
+                                                onClick={clearFilters}
+                                                className="h-9 px-3 rounded border border-(--border) bg-(--bg-soft) text-xs font-medium text-(--secondary) hover:text-(--primary) transition-colors"
+                                            >
+                                                Clear Filters
+                                            </button>
+                                        )}
+
+                                    </div>
+                                </div>
                             </div>
-                        </div>
-                    )}
 
-                </div>
+                            {/* TABLE */}
+
+                            <AdminTable
+                                columns={memberColumns}
+                                data={members}
+                                loading={membersLoading}
+                                rowKey="_id"
+                                emptyMessage="No members found."
+                            />
+
+                            {/* PAGINATION */}
+
+                            {pagination && pagination.total > 0 && (
+                                <div className="px-5 py-3 border-t border-(--border) flex items-center justify-between">
+
+                                    <p className="text-xs text-(--primary)">
+                                        Page {pagination.page} of {pagination.totalPages}
+                                        <span className="mx-1">•</span>
+                                        {pagination.total} members
+                                    </p>
+
+                                    <div className="flex items-center gap-2">
+
+                                        <button
+                                            type="button"
+                                            disabled={!canGoPrevious || membersLoading}
+                                            onClick={handlePrevious}
+                                            className="w-8 h-8 inline-flex items-center justify-center rounded border border-(--border) text-(--secondary) hover:text-(--primary) hover:bg-(--bg-soft) disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                        >
+                                            <ChevronLeft size={16} />
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            disabled={!canGoNext || membersLoading}
+                                            onClick={handleNext}
+                                            className="w-8 h-8 inline-flex items-center justify-center rounded border border-(--border) text-(--secondary) hover:text-(--primary) hover:bg-(--bg-soft) disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                                        >
+                                            <ChevronRight size={16} />
+                                        </button>
+
+                                    </div>
+                                </div>
+                            )}
+
+                        </div>
+                    </>
+
+                )}
+
+
+
+                {activeView === "yearsets" && (
+                      <TreasurerYearSetDashboard />
+                )}
+
+
             </div>
 
             <TreasurerMemberDrawer

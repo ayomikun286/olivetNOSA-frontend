@@ -2046,6 +2046,67 @@ export const recordTreasurerOfflinePayment = async (paymentData) => {
 
 
 
+// ============================================================
+// TREASURER YEAR SET API
+// ============================================================
+
+// Get Year Set financial records
+export const getTreasurerYearSets = async ({
+  page = 1,
+  limit = 10,
+  search = "",
+} = {}) => {
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  });
+
+  if (search.trim()) {
+    params.set("search", search.trim());
+  }
+
+  return adminMemorialRequest(
+    `/treasurer/year-sets?${params.toString()}`
+  );
+};
+
+
+// Get one Year Set's financial details
+export const getTreasurerYearSetDetails = async (yearSetId) => {
+  if (!yearSetId) {
+    throw new Error("Year Set ID is required.");
+  }
+
+  return adminMemorialRequest(
+    `/treasurer/year-sets/${yearSetId}`
+  );
+};
+
+
+// Record Year Set offline payment
+export const recordTreasurerYearSetOfflinePayment = async (
+  yearSetId,
+  paymentData
+) => {
+  if (!yearSetId) {
+    throw new Error("Year Set ID is required.");
+  }
+
+  return adminMemorialRequest(
+    `/treasurer/year-sets/${yearSetId}/offline-payment`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(paymentData),
+    }
+  );
+};
+
+
+
+
 
 
 

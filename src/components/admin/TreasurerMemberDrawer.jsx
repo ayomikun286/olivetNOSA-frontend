@@ -34,7 +34,7 @@ const TreasurerMemberDrawer = ({
   const [paymentNotes, setPaymentNotes] = React.useState("");
   const [paymentLoading, setPaymentLoading] = React.useState(false);
   const [paymentError, setPaymentError] = React.useState("");
-    const [alert, setAlert] = React.useState(null);
+  const [alert, setAlert] = React.useState(null);
 
 
   const member = memberDetails?.member;
@@ -91,7 +91,7 @@ const TreasurerMemberDrawer = ({
       const outstanding = Math.max(
         0,
         Number(assignment.amountDue || 0) -
-          Number(assignment.amountPaid || 0)
+        Number(assignment.amountPaid || 0)
       );
 
       const amount = Number(paymentAmount);
@@ -119,10 +119,10 @@ const TreasurerMemberDrawer = ({
       });
 
       setAlert({
-  type: "success",
-  title: "Payment Recorded",
-  message: "Offline payment recorded successfully.",
-});
+        type: "success",
+        title: "Payment Recorded",
+        message: "Offline payment recorded successfully.",
+      });
 
       setShowPaymentForm(false);
       setSelectedAssignment("");
@@ -142,10 +142,10 @@ const TreasurerMemberDrawer = ({
         error.message || "Unable to record payment."
       );
       setAlert({
-  type: "error",
-  title: "Payment Failed",
-  message: error.message || "Unable to record payment.",
-});
+        type: "error",
+        title: "Payment Failed",
+        message: error.message || "Unable to record payment.",
+      });
     } finally {
       setPaymentLoading(false);
     }
@@ -197,14 +197,41 @@ const TreasurerMemberDrawer = ({
   };
 
   const getPaymentName = (payment) => {
-    const obligation = payment.obligationAssignment?.obligation;
+    const obligations = [
+      payment.obligationAssignment?.obligation,
+      ...(payment.allocations || []).map(
+        (allocation) =>
+          allocation.obligationAssignment?.obligation
+      ),
+    ].filter(Boolean);
 
-    return (
-      obligation?.title ||
-      obligation?.name ||
-      "Obligation Payment"
-    );
+    const names = [
+      ...new Set(
+        obligations
+          .map((obligation) =>
+            obligation.name || obligation.title
+          )
+          .filter(Boolean)
+      ),
+    ];
+
+    return names.length
+      ? names.join(", ")
+      : "Obligation Payment";
   };
+
+  const getPaymentYear = (payment) => {
+    const years = [
+      payment.obligationAssignment?.obligation?.year,
+      ...(payment.allocations || []).map(
+        (allocation) =>
+          allocation.obligationAssignment?.obligation?.year
+      ),
+    ].filter(Boolean);
+
+    return [...new Set(years)].join(", ") || "—";
+  };
+
 
   const selectedAssignmentDetails = assignments.find(
     (item) => item._id === selectedAssignment
@@ -212,25 +239,25 @@ const TreasurerMemberDrawer = ({
 
   const selectedOutstanding = selectedAssignmentDetails
     ? Math.max(
-        0,
-        Number(selectedAssignmentDetails.amountDue || 0) -
-          Number(selectedAssignmentDetails.amountPaid || 0)
-      )
+      0,
+      Number(selectedAssignmentDetails.amountDue || 0) -
+      Number(selectedAssignmentDetails.amountPaid || 0)
+    )
     : 0;
 
   return (
     <>
 
-    {alert && (
-  <div className="fixed right-5 top-5 z-[100] w-full max-w-sm">
-    <Alert
-      type={alert.type}
-      title={alert.title}
-      message={alert.message}
-      onClose={() => setAlert(null)}
-    />
-  </div>
-)}
+      {alert && (
+        <div className="fixed right-5 top-5 z-[100] w-full max-w-sm">
+          <Alert
+            type={alert.type}
+            title={alert.title}
+            message={alert.message}
+            onClose={() => setAlert(null)}
+          />
+        </div>
+      )}
       {/* DRAWER OVERLAY */}
       <div
         onClick={onClose}
@@ -436,7 +463,13 @@ const TreasurerMemberDrawer = ({
                               </p>
 
                               <p className="mt-1 text-xs text-(--secondary)">
-                                Due: {formatDate(assignment.dueDate)}
+                                Obligation Year: {assignment.obligation?.year || "—"}
+                              </p>
+
+                              <p className="mt-1 text-xs text-(--secondary)">
+                                Due: {formatDate(
+                                  assignment.obligation?.dueDate || assignment.dueDate
+                                )}
                               </p>
                             </div>
 
@@ -529,6 +562,9 @@ const TreasurerMemberDrawer = ({
                           <th className="px-3 py-3 font-medium">
                             Payment
                           </th>
+                          <th className="px-3 py-3 font-medium whitespace-nowrap">
+                            Obligation Year
+                          </th>
                           <th className="px-3 py-3 font-medium">
                             Method
                           </th>
@@ -549,6 +585,9 @@ const TreasurerMemberDrawer = ({
                           <tr key={payment._id}>
                             <td className="px-3 py-3 text-(--primary)">
                               {getPaymentName(payment)}
+                            </td>
+                            <td className="px-3 py-3 whitespace-nowrap text-(--secondary)">
+                              {getPaymentYear(payment)}
                             </td>
 
                             <td className="px-3 py-3 capitalize text-(--secondary)">
@@ -636,6 +675,10 @@ const TreasurerMemberDrawer = ({
 
                 <p className="mt-1 text-sm font-medium text-(--primary)">
                   {getObligationName(selectedAssignmentDetails)}
+                </p>
+
+                <p className="mt-1 text-xs text-(--secondary)">
+                  Obligation Year: {selectedAssignmentDetails.obligation?.year || "—"}
                 </p>
 
                 <div className="mt-3 flex items-center justify-between">
