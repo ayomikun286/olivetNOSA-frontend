@@ -338,7 +338,7 @@ const TreasurerYearSetDashboard = () => {
                     badge="Collected"
                     label="Total Collected"
                     value={formatCurrency(overview.totalPaid)}
-                    description="Collective payments received"
+                     description="Total successful payments received for active collective Year Set obligations during the current NOSA year."
                 />
 
                 <AdminStatCard
@@ -348,7 +348,7 @@ const TreasurerYearSetDashboard = () => {
                     badge="Outstanding"
                     label="Outstanding Balance"
                     value={formatCurrency(overview.outstandingBalance)}
-                    description="Remaining collective obligations"
+                    description="Total unpaid balances across active Year Set obligations for the current and previous NOSA years."
                 />
 
                 <AdminStatCard
@@ -358,7 +358,8 @@ const TreasurerYearSetDashboard = () => {
                     badge="Obligations"
                     label="Total Obligations"
                     value={overview.totalObligations}
-                    description="Assigned Year Set obligations"
+                   description="Total active obligations assigned to Year Sets for the current and previous NOSA years."
+
                 />
 
             </div>

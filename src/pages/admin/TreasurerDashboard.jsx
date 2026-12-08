@@ -452,7 +452,7 @@ const TreasurerDashboard = () => {
                                 value={formatCurrency(
                                     dashboardSummary.totalCollected
                                 )}
-                                description="Total recorded payments"
+                                description="Total successful individual member payments recorded during the current NOSA year."
                             />
 
                             <AdminStatCard
@@ -464,7 +464,7 @@ const TreasurerDashboard = () => {
                                 value={formatCurrency(
                                     dashboardSummary.outstandingBalance
                                 )}
-                                description="Total outstanding obligations"
+                                description="Total unpaid balances across active individual member obligations for the current and previous NOSA years."
                             />
 
                             <AdminStatCard

@@ -180,6 +180,7 @@ const TreasurerMemberDrawer = ({
       overdue: "bg-(--danger-light) text-(--danger)",
       successful: "bg-(--success-light) text-(--success)",
       failed: "bg-(--danger-light) text-(--danger)",
+      inactive: "bg-(--danger-light) text-(--danger)",
     };
 
     return styles[status] || "bg-(--bg-soft) text-(--secondary)";
@@ -447,9 +448,14 @@ const TreasurerMemberDrawer = ({
                 ) : (
                   <div className="space-y-3">
                     {assignments.map((assignment) => {
-                      const outstanding =
+                      const isInactive =
+                        assignment.obligation?.isActive === false;
+
+                      const outstanding = Math.max(
+                        0,
                         Number(assignment.amountDue || 0) -
-                        Number(assignment.amountPaid || 0);
+                        Number(assignment.amountPaid || 0)
+                      );
 
                       return (
                         <div
@@ -474,11 +480,12 @@ const TreasurerMemberDrawer = ({
                             </div>
 
                             <span
-                              className={`rounded px-2 py-1 text-xs capitalize ${getStatusStyle(
-                                assignment.status
-                              )}`}
+                              className={`rounded px-2 py-1 text-xs capitalize ${isInactive
+                                ? getStatusStyle("inactive")
+                                : getStatusStyle(assignment.status)
+                                }`}
                             >
-                              {assignment.status || "Unknown"}
+                              {isInactive ? "Inactive" : assignment.status || "Unknown"}
                             </span>
                           </div>
 
@@ -514,7 +521,7 @@ const TreasurerMemberDrawer = ({
                             </div>
                           </div>
 
-                          {outstanding > 0 && (
+                          {!isInactive && outstanding > 0 && (
                             <button
                               type="button"
                               onClick={() => openPaymentForm(assignment)}
@@ -523,6 +530,12 @@ const TreasurerMemberDrawer = ({
                               <Banknote size={15} />
                               Record Payment
                             </button>
+                          )}
+
+                          {isInactive && (
+                            <p className="mt-4 text-xs text-(--danger)">
+                              This obligation is inactive. New payments cannot be recorded.
+                            </p>
                           )}
                         </div>
                       );

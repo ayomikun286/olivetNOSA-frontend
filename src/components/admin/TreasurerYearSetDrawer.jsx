@@ -20,6 +20,20 @@ import {
     recordTreasurerYearSetOfflinePayment,
 } from "../../services/adminService.js";
 
+// ========================================
+// LOCAL DATE HELPER
+// ========================================
+
+const getLocalDate = () => {
+    const now = new Date();
+
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, "0");
+    const day = String(now.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+};
+
 const TreasurerYearSetDrawer = ({
     open,
     yearSetId,
@@ -39,9 +53,7 @@ const TreasurerYearSetDrawer = ({
 
     const [paymentAmount, setPaymentAmount] = useState("");
     const [paymentMethod, setPaymentMethod] = useState("cash");
-    const [paymentDate, setPaymentDate] = useState(
-        new Date().toISOString().split("T")[0]
-    );
+    const [paymentDate, setPaymentDate] = useState(getLocalDate());
 
     const [paymentReference, setPaymentReference] = useState("");
     const [paymentNotes, setPaymentNotes] = useState("");
@@ -60,7 +72,7 @@ const TreasurerYearSetDrawer = ({
     const assignments = details?.assignments || [];
     const payments = details?.payments || [];
 
-    const today = new Date().toISOString().split("T")[0];
+    const today = getLocalDate();
 
     // ========================================
     // LOAD YEAR SET DETAILS
@@ -91,6 +103,8 @@ const TreasurerYearSetDrawer = ({
         if (open && yearSetId) {
             setDetails(null);
             setAlert(null);
+            setShowPaymentForm(false);
+            setSelectedAssignment("");
             loadDetails();
         }
     }, [open, yearSetId]);
@@ -100,16 +114,30 @@ const TreasurerYearSetDrawer = ({
     // ========================================
 
     const openPaymentForm = (assignment) => {
+        const isInactive = assignment.obligation?.isActive === false;
+
+        if (isInactive) {
+            setAlert({
+                type: "error",
+                title: "Inactive Obligation",
+                message: "Payments cannot be recorded against inactive obligations.",
+            });
+
+            return;
+        }
+
         const outstanding = Math.max(
             0,
             Number(assignment.amountDue || 0) -
             Number(assignment.amountPaid || 0)
         );
 
+        if (outstanding <= 0) return;
+
         setSelectedAssignment(assignment._id);
         setPaymentAmount(String(outstanding));
         setPaymentMethod("cash");
-        setPaymentDate(today);
+        setPaymentDate(getLocalDate());
         setPaymentReference("");
         setPaymentNotes("");
         setPaymentError("");
@@ -149,6 +177,13 @@ const TreasurerYearSetDrawer = ({
                 throw new Error("Selected obligation was not found.");
             }
 
+            // Never allow payments against inactive obligations.
+            if (assignment.obligation?.isActive === false) {
+                throw new Error(
+                    "This obligation is inactive. New payments cannot be recorded."
+                );
+            }
+
             const outstanding = Math.max(
                 0,
                 Number(assignment.amountDue || 0) -
@@ -165,6 +200,10 @@ const TreasurerYearSetDrawer = ({
                 throw new Error(
                     "Payment cannot exceed the outstanding balance."
                 );
+            }
+
+            if (!paymentDate || paymentDate > today) {
+                throw new Error("Please enter a valid payment date.");
             }
 
             setPaymentLoading(true);
@@ -193,10 +232,8 @@ const TreasurerYearSetDrawer = ({
                 message: "Year Set offline payment recorded successfully.",
             });
 
-            // Refresh Year Set details
             await loadDetails();
 
-            // Refresh the Year Set directory in the parent
             if (onPaymentRecorded) {
                 await onPaymentRecorded();
             }
@@ -249,8 +286,11 @@ const TreasurerYearSetDrawer = ({
             partial: "bg-(--warning-light) text-(--warning)",
             pending: "bg-(--bg-soft) text-(--secondary)",
             overdue: "bg-(--danger-light) text-(--danger)",
+            inactive: "bg-(--danger-light) text-(--danger)",
             successful: "bg-(--success-light) text-(--success)",
             failed: "bg-(--danger-light) text-(--danger)",
+            cancelled: "bg-(--bg-soft) text-(--secondary)",
+            refunded: "bg-(--warning-light) text-(--warning)",
         };
 
         return styles[status] || "bg-(--bg-soft) text-(--secondary)";
@@ -267,16 +307,68 @@ const TreasurerYearSetDrawer = ({
         );
     };
 
-    const getPaymentName = (payment) => {
-        const obligation =
+    // ========================================
+    // PAYMENT DETAILS HELPERS
+    // ========================================
+
+    const getPaymentObligations = (payment) => {
+        const names = [];
+
+        const directObligation =
             payment.obligationAssignment?.obligation;
 
-        return (
-            obligation?.title ||
-            obligation?.name ||
-            payment.allocations?.[0]?.obligationAssignment?.obligation?.title ||
-            "Year Set Payment"
-        );
+        if (directObligation) {
+            names.push(
+                directObligation.title ||
+                directObligation.name ||
+                directObligation.description
+            );
+        }
+
+        payment.allocations?.forEach((allocation) => {
+            const obligation =
+                allocation.obligationAssignment?.obligation;
+
+            if (obligation) {
+                names.push(
+                    obligation.title ||
+                    obligation.name ||
+                    obligation.description
+                );
+            }
+        });
+
+        return [...new Set(names.filter(Boolean))];
+    };
+
+    const getPaymentName = (payment) => {
+        const names = getPaymentObligations(payment);
+
+        return names.length
+            ? names.join(", ")
+            : "Year Set Payment";
+    };
+
+    const getPaymentYear = (payment) => {
+        const years = [];
+
+        const directYear =
+            payment.obligationAssignment?.obligation?.year;
+
+        if (directYear) {
+            years.push(directYear);
+        }
+
+        payment.allocations?.forEach((allocation) => {
+            const year =
+                allocation.obligationAssignment?.obligation?.year;
+
+            if (year) {
+                years.push(year);
+            }
+        });
+
+        return [...new Set(years)].join(", ") || "—";
     };
 
     const getLeaderName = (leader) => {
@@ -288,6 +380,10 @@ const TreasurerYearSetDrawer = ({
             leader.lastName,
         ].filter(Boolean).join(" ") || "Assigned leader";
     };
+
+    // ========================================
+    // SELECTED ASSIGNMENT
+    // ========================================
 
     const selectedAssignmentDetails = assignments.find(
         (item) => item._id === selectedAssignment
@@ -434,7 +530,6 @@ const TreasurerYearSetDrawer = ({
 
                                     <div className="flex items-center gap-2 text-xs text-(--secondary)">
                                         <Users size={15} className="shrink-0" />
-
                                         <span>
                                             Leader: {getLeaderName(yearSet.leader)}
                                         </span>
@@ -442,7 +537,6 @@ const TreasurerYearSetDrawer = ({
 
                                     <div className="flex items-center gap-2 text-xs text-(--secondary)">
                                         <Mail size={15} className="shrink-0" />
-
                                         <span className="break-all">
                                             {yearSet.leader?.email || "No leader email"}
                                         </span>
@@ -450,7 +544,6 @@ const TreasurerYearSetDrawer = ({
 
                                     <div className="flex items-center gap-2 text-xs text-(--secondary)">
                                         <CalendarDays size={15} />
-
                                         Year Set ID: {yearSet._id}
                                     </div>
 
@@ -498,12 +591,14 @@ const TreasurerYearSetDrawer = ({
 
                                 </div>
 
-                                <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+                                <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
                                     {[
                                         ["Assignments", summary.totalAssignments],
                                         ["Paid", summary.paidAssignments],
                                         ["Partial", summary.partialAssignments],
                                         ["Pending", summary.pendingAssignments],
+                                        ["Overdue", summary.overdueAssignments],
+                                        ["Inactive", summary.inactiveAssignments],
                                     ].map(([label, value]) => (
                                         <div
                                             key={label}
@@ -554,6 +649,9 @@ const TreasurerYearSetDrawer = ({
                                                 Number(assignment.amountPaid || 0)
                                             );
 
+                                            const isInactive =
+                                                assignment.obligation?.isActive === false;
+
                                             return (
                                                 <div
                                                     key={assignment._id}
@@ -577,9 +675,13 @@ const TreasurerYearSetDrawer = ({
                                                         </div>
 
                                                         <span
-                                                            className={`rounded px-2 py-1 text-xs capitalize ${getStatusStyle(assignment.status)}`}
+                                                            className={`rounded px-2 py-1 text-xs capitalize ${getStatusStyle(
+                                                                isInactive ? "inactive" : assignment.status
+                                                            )}`}
                                                         >
-                                                            {assignment.status || "Unknown"}
+                                                            {isInactive
+                                                                ? "Inactive"
+                                                                : assignment.status || "Unknown"}
                                                         </span>
                                                     </div>
 
@@ -615,7 +717,11 @@ const TreasurerYearSetDrawer = ({
                                                         </div>
                                                     </div>
 
-                                                    {outstanding > 0 && (
+                                                    {isInactive ? (
+                                                        <p className="mt-4 text-xs text-(--danger)">
+                                                            This obligation is inactive. New payments cannot be recorded.
+                                                        </p>
+                                                    ) : outstanding > 0 ? (
                                                         <button
                                                             type="button"
                                                             onClick={() => openPaymentForm(assignment)}
@@ -624,7 +730,7 @@ const TreasurerYearSetDrawer = ({
                                                             <Banknote size={15} />
                                                             Record Offline Payment
                                                         </button>
-                                                    )}
+                                                    ) : null}
                                                 </div>
                                             );
                                         })}
@@ -697,10 +803,9 @@ const TreasurerYearSetDrawer = ({
                                                         <td className="px-3 py-3 text-(--primary)">
                                                             {getPaymentName(payment)}
                                                         </td>
+
                                                         <td className="px-3 py-3 whitespace-nowrap text-(--secondary)">
-                                                            {payment.obligationAssignment?.obligation?.year ||
-                                                                payment.allocations?.[0]?.obligationAssignment?.obligation?.year ||
-                                                                "—"}
+                                                            {getPaymentYear(payment)}
                                                         </td>
 
                                                         <td className="px-3 py-3 text-(--secondary)">
@@ -802,6 +907,7 @@ const TreasurerYearSetDrawer = ({
                                 <p className="mt-1 text-sm font-medium text-(--primary)">
                                     {getObligationName(selectedAssignmentDetails)}
                                 </p>
+
                                 <p className="mt-1 text-xs text-(--secondary)">
                                     Obligation Year: {selectedAssignmentDetails.obligation?.year || "—"}
                                 </p>
@@ -923,7 +1029,11 @@ const TreasurerYearSetDrawer = ({
 
                                 <button
                                     type="submit"
-                                    disabled={paymentLoading || !selectedAssignmentDetails}
+                                    disabled={
+                                        paymentLoading ||
+                                        !selectedAssignmentDetails ||
+                                        selectedAssignmentDetails.obligation?.isActive === false
+                                    }
                                     className="inline-flex h-10 items-center gap-2 rounded bg-(--primary) px-4 text-xs font-semibold text-white hover:bg-(--primary-dark) disabled:cursor-not-allowed disabled:opacity-60"
                                 >
                                     {paymentLoading ? (
