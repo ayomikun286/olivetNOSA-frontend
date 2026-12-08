@@ -433,6 +433,37 @@ export const toggleObligationStatus = async (id) => {
 };
 
 
+// ========================================
+// DELETE INACTIVE OBLIGATION
+// ========================================
+
+export const deleteInactiveObligation = async (id) => {
+  if (!id) {
+    throw new Error("Obligation ID is required.");
+  }
+
+  const response = await fetch(
+    `${API}/api/obligations/${id}`,
+    {
+      method: "DELETE",
+      credentials: "include",
+    }
+  );
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.message || "Failed to delete obligation."
+    );
+  }
+
+  return data;
+};
+
+
+
+
 export const getAdminPayments = async ({
     page = 1,
     limit = 20,

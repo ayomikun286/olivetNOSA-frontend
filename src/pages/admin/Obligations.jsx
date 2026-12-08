@@ -15,6 +15,7 @@ import {
   Power,
   Loader2,
   CalendarDays,
+  Trash2,
 } from "lucide-react";
 
 import AdminStatCard from "../../components/admin/AdminStatCard.jsx";
@@ -26,7 +27,9 @@ import {
   createObligation,
   updateObligation,
   toggleObligationStatus,
+  deleteInactiveObligation,
 } from "../../services/adminService.js";
+
 
 const Obligations = () => {
   // ========================================
@@ -49,6 +52,9 @@ const Obligations = () => {
   const [saving, setSaving] = useState(false);
   const [statusLoading, setStatusLoading] = useState(false);
 
+  const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+const [obligationToDelete, setObligationToDelete] = useState(null);
+const [deleting, setDeleting] = useState(false);
   // ========================================
   // FILTERS
   // ========================================
@@ -738,6 +744,69 @@ useEffect(() => {
     }
   };
 
+
+  
+
+  // ========================================
+// DELETE INACTIVE OBLIGATION
+// ========================================
+
+const openDeleteModal = (obligation) => {
+  if (!obligation || obligation.isActive) return;
+
+  setObligationToDelete(obligation);
+  setDeleteModalOpen(true);
+};
+const closeDeleteModal = () => {
+  if (deleting) return;
+
+  setDeleteModalOpen(false);
+  setObligationToDelete(null);
+};
+
+const handleDeleteObligation = async () => {
+  if (!obligationToDelete?._id) {
+    return;
+  }
+
+  try {
+    setDeleting(true);
+
+    const result = await deleteInactiveObligation(
+      obligationToDelete._id
+    );
+
+    setDeleteModalOpen(false);
+   
+    setObligationToDelete(null);
+
+    // Close the view modal if it is showing this obligation
+    if (
+      selectedObligation?._id === obligationToDelete._id
+    ) {
+      setViewModalOpen(false);
+      setSelectedObligation(null);
+    }
+
+    showAlert(
+      "success",
+      result?.message || "Obligation deleted successfully."
+    );
+
+    setCurrentPage(1)
+
+    await loadObligations();
+  } catch (error) {
+    console.error("Delete obligation error:", error);
+
+    showAlert(
+      "error",
+      error.message || "Failed to delete obligation."
+    );
+  } finally {
+    setDeleting(false);
+  }
+};
   // ========================================
   // TABLE COLUMNS
   // ========================================
@@ -895,11 +964,32 @@ useEffect(() => {
       },
     },
 
-    {
-      key: "actions",
-      label: "Action",
+   {
+  key: "actions",
+  label: "Action",
 
-      render: (obligation) => (
+  render: (obligation) => (
+    <div className="flex items-center gap-3">
+
+      <button
+        type="button"
+        className="
+          inline-flex
+          items-center
+          gap-1.5
+          text-xs
+          font-semibold
+          text-(--primary)
+          hover:text-(--primary-dark)
+          transition-colors
+        "
+        onClick={() => openViewModal(obligation)}
+      >
+        <Eye size={15} />
+        View
+      </button>
+
+      {!obligation.isActive && (
         <button
           type="button"
           className="
@@ -908,19 +998,20 @@ useEffect(() => {
             gap-1.5
             text-xs
             font-semibold
-            text-(--primary)
-            hover:text-(--primary-dark)
-            transition-colors
+            text-(--danger)
+            hover:opacity-75
+            transition-opacity
           "
-          onClick={() =>
-            openViewModal(obligation)
-          }
+          onClick={() => openDeleteModal(obligation)}
         >
-          <Eye size={15} />
-          View
+          <Trash2 size={14} />
+          Delete
         </button>
-      ),
-    },
+      )}
+
+    </div>
+  ),
+},
   ];
 
   // ========================================
@@ -1404,8 +1495,23 @@ useEffect(() => {
             }
           />
         )}
+
+        {/* ========================================
+    DELETE OBLIGATION MODAL
+======================================== */}
+
+{deleteModalOpen && obligationToDelete && (
+  <DeleteObligationModal
+    obligation={obligationToDelete}
+    deleting={deleting}
+    onClose={closeDeleteModal}
+    onConfirm={handleDeleteObligation}
+  />
+)}
     </div>
   );
+  // ,,,.....<<<<<<<<<<<<<<<<<<<<
+  // <<<<<<<<<<<<<<<<<<<
 };
 
 // ======================================================
@@ -2901,6 +3007,167 @@ const ObligationViewModal = ({
             >
               <Pencil size={14} />
               Edit
+            </button>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+
+
+
+// ======================================================
+// DELETE OBLIGATION MODAL
+// ======================================================
+
+const DeleteObligationModal = ({
+  obligation,
+  deleting,
+  onClose,
+  onConfirm,
+}) => {
+  return (
+    <div
+      className="
+        fixed
+        inset-0
+        z-[60]
+        flex
+        items-center
+        justify-center
+        p-4
+        bg-black/40
+      "
+    >
+      <div
+        className="
+          w-full
+          max-w-md
+          bg-(--bg-white)
+          rounded
+          border
+          border-(--border)
+          shadow-xl
+          overflow-hidden
+        "
+      >
+        <div className="p-5">
+
+          <div className="flex items-center gap-3 mb-4">
+
+            <div
+              className="
+                w-10
+                h-10
+                rounded-full
+                bg-(--danger-light)
+                flex
+                items-center
+                justify-center
+                text-(--danger)
+              "
+            >
+              <Trash2 size={19} />
+            </div>
+
+            <div>
+              <h2 className="text-sm font-semibold text-(--primary)">
+                Delete Obligation
+              </h2>
+
+              <p className="text-xs text-(--secondary) mt-0.5">
+                This action cannot be undone.
+              </p>
+            </div>
+
+          </div>
+
+          <p className="text-xs text-(--secondary) leading-5">
+            Are you sure you want to permanently delete
+            <span className="font-semibold text-(--primary)">
+              {" "}{obligation.name}
+            </span>
+            ?
+          </p>
+
+          <div
+            className="
+              mt-4
+              p-3
+              rounded
+              border
+              border-(--warning)
+              bg-(--warning-light)
+            "
+          >
+            <p className="text-xs font-semibold text-(--warning)">
+              Important
+            </p>
+
+            <ul className="mt-2 space-y-1 text-[11px] text-(--secondary)">
+              <li>• Only inactive obligations can be deleted.</li>
+              <li>• Obligations with payment history cannot be deleted.</li>
+              <li>• Associated empty assignments will also be deleted.</li>
+              <li>• This action is permanent.</li>
+            </ul>
+          </div>
+
+          <div className="flex items-center justify-end gap-2 mt-5">
+
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={deleting}
+              className="
+                h-9
+                px-3.5
+                rounded
+                border
+                border-(--border)
+                text-xs
+                font-semibold
+                text-(--secondary)
+                hover:bg-(--bg-soft)
+                disabled:opacity-50
+              "
+            >
+              Cancel
+            </button>
+
+            <button
+              type="button"
+              onClick={onConfirm}
+              disabled={deleting}
+              className="
+                h-9
+                px-3.5
+                rounded
+                bg-(--danger)
+                text-white
+                text-xs
+                font-semibold
+                inline-flex
+                items-center
+                justify-center
+                gap-2
+                hover:opacity-90
+                disabled:opacity-60
+              "
+            >
+              {deleting ? (
+                <>
+                  <Loader2 size={14} className="animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                <>
+                  <Trash2 size={14} />
+                  Delete Permanently
+                </>
+              )}
             </button>
 
           </div>
