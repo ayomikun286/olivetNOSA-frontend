@@ -278,7 +278,7 @@ const InsuranceManagement = () => {
             header: "Status",
             accessor: "status",
             render: (row) => (
-                <span className="inline-flex items-center rounded-full bg-(--success)/10 px-3 py-1 text-xs font-medium text-(--success)">
+                <span className="inline-flex items-center rounded bg-(--success)/10 px-3 py-1 text-xs font-medium text-(--success)">
                     Submitted
                 </span>
             ),
@@ -291,7 +291,7 @@ const InsuranceManagement = () => {
                 <button
                     type="button"
                     onClick={() => handleViewDetails(row)}
-                    className="inline-flex items-center gap-2 rounded-lg bg-(--primary) px-3 py-2 text-xs font-medium text-white transition hover:opacity-90"
+                    className="inline-flex items-center gap-2 rounded bg-(--primary) px-3 py-2 text-xs font-medium text-white transition hover:opacity-90"
                 >
                     <Eye size={15} />
                     View
@@ -369,7 +369,7 @@ const InsuranceManagement = () => {
                 <button
                     onClick={handleRefresh}
                     disabled={recordsLoading}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg border border-(--border) bg-(--bg-white) px-4 py-2 text-sm font-medium text-(--primary) transition hover:bg-(--bg-soft) disabled:opacity-50"
+                    className="inline-flex items-center justify-center gap-2 rounded border border-(--border) bg-(--bg-white) px-4 py-2 text-sm font-medium text-(--primary) transition hover:bg-(--bg-soft) disabled:opacity-50"
                 >
                     <RefreshCw
                         size={16}
@@ -462,7 +462,7 @@ const InsuranceManagement = () => {
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Search name, email or Alumni ID..."
-                            className="w-full rounded-lg border border-(--border) bg-(--bg-white) py-2.5 pl-10 pr-4 text-sm text-(--primary) outline-none focus:border-(--primary)"
+                            className="w-full rounded border border-(--border) bg-(--bg-white) py-2.5 pl-10 pr-4 text-sm text-(--primary) outline-none focus:border-(--primary)"
                         />
 
                     </div>
@@ -510,7 +510,7 @@ const InsuranceManagement = () => {
                             type="button"
                             disabled={currentPage <= 1}
                             onClick={() => handlePageChange(currentPage - 1)}
-                            className="rounded-lg border border-(--border) p-2 text-(--primary) transition hover:bg-(--bg-soft) disabled:cursor-not-allowed disabled:opacity-40"
+                            className="rounded-full border border-(--border) p-2 text-(--primary) transition hover:bg-(--bg-soft) disabled:cursor-not-allowed disabled:opacity-40"
                         >
                             <ChevronLeft size={17} />
                         </button>
@@ -523,7 +523,7 @@ const InsuranceManagement = () => {
                             type="button"
                             disabled={currentPage >= pagination.totalPages}
                             onClick={() => handlePageChange(currentPage + 1)}
-                            className="rounded border border-(--border) p-2 text-(--primary) transition hover:bg-(--bg-soft) disabled:cursor-not-allowed disabled:opacity-40"
+                            className="rounded-full border border-(--border) p-2 text-(--primary) transition hover:bg-(--bg-soft) disabled:cursor-not-allowed disabled:opacity-40"
                         >
                             <ChevronRight size={17} />
                         </button>
@@ -541,7 +541,7 @@ const InsuranceManagement = () => {
 
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
 
-                    <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-(--bg-white) shadow-xl">
+                    <div className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded bg-(--bg-white) shadow-xl">
 
                         {/* MODAL HEADER */}
 
@@ -560,7 +560,7 @@ const InsuranceManagement = () => {
                             <button
                                 type="button"
                                 onClick={closeDetails}
-                                className="rounded-lg p-2 text-(--secondary) transition hover:bg-(--bg-soft)"
+                                className="rounded-full p-2 text-(--secondary) transition hover:bg-(--bg-soft)"
                             >
                                 <X size={20} />
                             </button>
@@ -693,7 +693,7 @@ const InsuranceManagement = () => {
 
                                             {/* NIN */}
 
-                                            <div className="rounded-xl border border-(--border) bg-(--bg-soft) p-4">
+                                            <div className="rounded border border-(--border) bg-(--bg-soft) p-4">
 
                                                 <div className="flex items-center justify-between gap-3">
 
@@ -727,7 +727,7 @@ const InsuranceManagement = () => {
 
                                             {/* DOB */}
 
-                                            <div className="rounded-xl border border-(--border) bg-(--bg-soft) p-4">
+                                            <div className="rounded border border-(--border) bg-(--bg-soft) p-4">
 
                                                 <div className="flex items-center justify-between gap-3">
 
@@ -783,7 +783,7 @@ const InsuranceManagement = () => {
                             <button
                                 type="button"
                                 onClick={closeDetails}
-                                className="rounded-lg bg-(--primary) px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
+                                className="rounded bg-(--primary) px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90"
                             >
                                 Close
                             </button>
