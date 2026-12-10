@@ -2470,3 +2470,42 @@ export const retryUncertainEmailJob = async (jobId) => {
 };
 
 
+
+
+
+
+// ============================================================
+// ADMIN INSURANCE MANAGEMENT API
+// ============================================================
+
+// Get insurance summary and paginated member records
+export const getInsuranceRecords = async ({
+  page = 1,
+  limit = 20,
+  search = "",
+} = {}) => {
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  });
+
+  if (search.trim()) {
+    params.set("search", search.trim());
+  }
+
+  return adminMemorialRequest(
+    `/insurance?${params.toString()}`
+  );
+};
+
+
+// Get one member's full insurance details
+export const getInsuranceMemberDetails = async (userId) => {
+  if (!userId) {
+    throw new Error("Member ID is required.");
+  }
+
+  return adminMemorialRequest(
+    `/insurance/${userId}`
+  );
+};

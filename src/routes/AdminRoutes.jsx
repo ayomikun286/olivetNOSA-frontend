@@ -17,6 +17,8 @@ import Jobs from "../pages/admin/Jobs.jsx";
 import AdminNotifications from "../pages/admin/AdminNotifications.jsx";
 import AdminSupport from "../pages/admin/AdminSupport.jsx";
 
+import InsuranceManagement from "../pages/admin/InsuranceManagement.jsx";
+
 import IdentityReview from "../pages/admin/IdentityReview.jsx";
 
 import AdminDonations from "../pages/admin/AdminDonations.jsx"
@@ -68,6 +70,10 @@ const AdminRoutes = () => {
             path="website-content"
             element={<WebsiteContent />}
           />
+          <Route
+            path="insurance"
+            element={<InsuranceManagement />}
+          />
 
           <Route
             path="memorial-submissions"
@@ -75,9 +81,9 @@ const AdminRoutes = () => {
           />
           <Route path="email-queue" element={<EmailQueue />} />
           <Route
-  path="analytics"
-  element={<Analytics />}
-/>
+            path="analytics"
+            element={<Analytics />}
+          />
           <Route path="donations" element={<AdminDonations />} />
           <Route path="settings" element={<AdminSettings />} />
           <Route path="team" element={<Team />} />

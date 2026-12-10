@@ -329,6 +329,18 @@ const Sidebar = ({ setIsOpen }) => {
               </NavLink>
             )}
 
+
+            {["treasurer", "superAdmin"].includes(user?.role) && (
+              <NavLink
+                to="/portal/admin/dashboard/insurance"
+                className={linkClass}
+                onClick={handleLinkClick}
+              >
+                <ShieldCheck className={iconClass} />
+                <span>Insurance Management</span>
+              </NavLink>
+            )}
+
             <NavLink
               to="/portal/admin/dashboard/donations"
               className={linkClass}
@@ -345,14 +357,14 @@ const Sidebar = ({ setIsOpen }) => {
           <p className={sectionTitle}>Communication</p>
 
 
-            <NavLink
-  to="/portal/admin/dashboard/announcements"
-  className={linkClass}
-  onClick={handleLinkClick}
->
-  <Megaphone className={iconClass} />
-  <span>Announcements</span>
-</NavLink>
+          <NavLink
+            to="/portal/admin/dashboard/announcements"
+            className={linkClass}
+            onClick={handleLinkClick}
+          >
+            <Megaphone className={iconClass} />
+            <span>Announcements</span>
+          </NavLink>
 
           <div className="space-y-1">
             <NavLink
@@ -400,13 +412,13 @@ const Sidebar = ({ setIsOpen }) => {
             </NavLink>
 
             <NavLink
-  to="/portal/admin/dashboard/analytics"
-  className={linkClass}
-  onClick={handleLinkClick}
->
-  <ChartLine className={iconClass} />
-  <span>Website Analytics</span>
-</NavLink>
+              to="/portal/admin/dashboard/analytics"
+              className={linkClass}
+              onClick={handleLinkClick}
+            >
+              <ChartLine className={iconClass} />
+              <span>Website Analytics</span>
+            </NavLink>
 
             <NavLink
               to="/portal/admin/dashboard/audit-logs"
