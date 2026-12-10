@@ -8,7 +8,8 @@ import {
     CheckCircle2,
     AlertCircle,
 } from "lucide-react";
-
+import { useAuth } from "../../context/AuthContext.jsx";
+import Alert from "../../components/common/Alert.jsx";
 const API_URL = import.meta.env.VITE_API_URL;
 
 const formatCurrency = (amount) =>
@@ -19,6 +20,14 @@ const formatCurrency = (amount) =>
     }).format(amount || 0);
 
 const CombinedPaymentModal = ({ obligations = [], onClose }) => {
+
+    const { user } = useAuth();
+
+    const [insuranceDetails, setInsuranceDetails] = useState({
+    nin: "",
+    dob: "",
+});
+
     const [selectedIds, setSelectedIds] = useState([]);
     const [isProcessing, setIsProcessing] = useState(false);
     const [error, setError] = useState("");
@@ -83,6 +92,16 @@ const CombinedPaymentModal = ({ obligations = [], onClose }) => {
             selectedIds.includes(assignment._id)
         );
 
+        // Check whether Insurance is selected.
+const hasInsuranceSelected = selectedObligations.some(
+    (assignment) =>
+        assignment.obligation?.name?.trim().toLowerCase() === "insurance"
+);
+
+// Check whether the member needs to provide new details.
+const needsInsuranceDetails =
+    hasInsuranceSelected && user?.hasInsuranceDetails !== true;
+
     const toggleObligation = (assignmentId) => {
         setError("");
 
@@ -117,6 +136,30 @@ const CombinedPaymentModal = ({ obligations = [], onClose }) => {
             return;
         }
 
+if (needsInsuranceDetails) {
+    if (
+        !/^\d{11}$/.test(insuranceDetails.nin) ||
+        !insuranceDetails.dob
+    ) {
+        setError(
+            "Insurance Information Required: Please provide a valid 11-digit NIN and your correct date of birth to continue with your insurance payment."
+        );
+        return;
+    }
+
+    const dob = new Date(`${insuranceDetails.dob}T00:00:00`);
+
+    if (
+        Number.isNaN(dob.getTime()) ||
+        dob > new Date()
+    ) {
+        setError(
+            "Insurance Information Required: Please enter your correct date of birth to continue with your insurance payment."
+        );
+        return;
+    }
+}
+
         try {
             setIsProcessing(true);
             setError("");
@@ -129,9 +172,10 @@ const CombinedPaymentModal = ({ obligations = [], onClose }) => {
                     headers: {
                         "Content-Type": "application/json",
                     },
-                    body: JSON.stringify({
-                        obligationAssignmentIds: selectedIds,
-                    }),
+                   body: JSON.stringify({
+  obligationAssignmentIds: selectedIds,
+  ...(needsInsuranceDetails && { insuranceDetails }),
+}),
                 }
             );
 
@@ -393,18 +437,86 @@ const CombinedPaymentModal = ({ obligations = [], onClose }) => {
                         </>
                     )}
 
-                    {/* ERROR */}
+                    {/* INSURANCE DETAILS */}
 
-                    {error && (
-                        <div className="mt-4 flex items-start gap-2 border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-                            <AlertCircle
-                                size={17}
-                                className="mt-0.5 shrink-0"
-                            />
+{needsInsuranceDetails && (
+    <div className="mt-6 border border-amber-200 bg-amber-50/40 p-4">
+        <div className="mb-4">
+            <h4 className="text-sm font-semibold text-(--primary)">
+                Insurance Information
+            </h4>
 
-                            <span>{error}</span>
-                        </div>
-                    )}
+            <p className="mt-1 text-xs leading-relaxed text-(--secondary)">
+                Please provide your National Identification Number
+                (NIN) and Date of Birth to continue with your
+                insurance payment.
+            </p>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+            {/* NIN */}
+
+            <div>
+                <label className="mb-1.5 block text-xs font-semibold text-(--primary)">
+                    National Identification Number (NIN)
+                </label>
+
+                <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={11}
+                    value={insuranceDetails.nin}
+                    onChange={(e) =>
+                        setInsuranceDetails((prev) => ({
+                            ...prev,
+                            nin: e.target.value.replace(/\D/g, ""),
+                        }))
+                    }
+                    placeholder="Enter your 11-digit NIN"
+                    disabled={isProcessing}
+                    className="w-full border border-(--border) bg-white px-3 py-2.5 text-sm outline-none focus:border-(--primary)"
+                />
+            </div>
+
+            {/* DATE OF BIRTH */}
+
+            <div>
+                <label className="mb-1.5 block text-xs font-semibold text-(--primary)">
+                    Date of Birth
+                </label>
+
+                <input
+                    type="date"
+                    value={insuranceDetails.dob}
+                    onChange={(e) =>
+                        setInsuranceDetails((prev) => ({
+                            ...prev,
+                            dob: e.target.value,
+                        }))
+                    }
+                    disabled={isProcessing}
+                    className="w-full border border-(--border) bg-white px-3 py-2.5 text-sm outline-none focus:border-(--primary)"
+                />
+            </div>
+        </div>
+
+        <p className="mt-3 text-[11px] text-(--secondary)">
+            Your information will be handled securely.
+        </p>
+    </div>
+)}
+
+                  {/* ERROR ALERT */}
+{error && (
+  <div className="mt-4">
+    <Alert
+      type="error"
+      title="Payment Information"
+      message={error}
+      onClose={() => setError("")}
+    />
+  </div>
+)}
                 </div>
 
                 {/* FOOTER */}
