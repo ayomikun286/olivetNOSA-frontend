@@ -94,14 +94,18 @@ const CombinedPaymentModal = ({ obligations = [], onClose }) => {
 
         // Check whether Insurance is selected.
 const hasInsuranceSelected = selectedObligations.some(
-    (assignment) =>
-        assignment.obligation?.name?.trim().toLowerCase() === "insurance"
+    (assignment) => assignment.obligation?.isOptional === true
 );
-
 // Check whether the member needs to provide new details.
 const needsInsuranceDetails =
     hasInsuranceSelected && user?.hasInsuranceDetails !== true;
 
+console.log({
+    selectedInsurance: hasInsuranceSelected,
+    hasInsuranceDetails: user?.hasInsuranceDetails,
+    needsInsuranceDetails,
+});
+    
     const toggleObligation = (assignmentId) => {
         setError("");
 
