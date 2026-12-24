@@ -7,7 +7,7 @@ import AdminTable from "../../components/admin/AdminTable.jsx";
 import Alert from "../../components/common/Alert.jsx";
 import TreasurerMemberDrawer from "../../components/admin/TreasurerMemberDrawer.jsx";
 import TreasurerYearSetDashboard from "../../components/admin/TreasurerYearSetDashboard.jsx";
-
+import TreasurerChapterDashboard from "../../components/admin/TreasurerChapterDashboard.jsx";
 
 import {
     Users,
@@ -420,6 +420,16 @@ const TreasurerDashboard = () => {
                     >
                         Year Sets
                     </button>
+                    <button
+                        type="button"
+                        onClick={() => setActiveView("chapters")}
+                        className={`px-4 py-2 rounded text-sm font-medium transition-colors ${activeView === "chapters"
+                            ? "bg-(--primary) text-white"
+                            : "bg-(--bg-soft) text-(--secondary) hover:text-(--primary)"
+                            }`}
+                    >
+                        Chapters
+                    </button>
 
                 </div>
 
@@ -601,7 +611,11 @@ const TreasurerDashboard = () => {
 
 
                 {activeView === "yearsets" && (
-                      <TreasurerYearSetDashboard />
+                    <TreasurerYearSetDashboard />
+                )}
+
+                {activeView === "chapters" && (
+                    <TreasurerChapterDashboard />
                 )}
 
 

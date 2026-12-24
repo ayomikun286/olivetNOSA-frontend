@@ -2137,6 +2137,66 @@ export const recordTreasurerYearSetOfflinePayment = async (
 
 
 
+// ============================================================
+// TREASURER CHAPTER API
+// ============================================================
+
+// Get Chapter financial records
+export const getTreasurerChapters = async ({
+  page = 1,
+  limit = 10,
+  search = "",
+} = {}) => {
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  });
+
+  if (search.trim()) {
+    params.set("search", search.trim());
+  }
+
+  return adminMemorialRequest(
+    `/treasurer/chapters?${params.toString()}`
+  );
+};
+
+
+// Get one Chapter's financial details
+export const getTreasurerChapterDetails = async (chapterId) => {
+  if (!chapterId) {
+    throw new Error("Chapter ID is required.");
+  }
+
+  return adminMemorialRequest(
+    `/treasurer/chapters/${chapterId}`
+  );
+};
+
+
+// Record Chapter offline payment
+export const recordTreasurerChapterOfflinePayment = async (
+  chapterId,
+  paymentData
+) => {
+  if (!chapterId) {
+    throw new Error("Chapter ID is required.");
+  }
+
+  return adminMemorialRequest(
+    `/treasurer/chapters/${chapterId}/offline-payment`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(paymentData),
+    }
+  );
+};
+
+
+
 
 
 
